@@ -1,0 +1,11 @@
+export { Header } from "./Header";
+export { Hero } from "./Hero";
+export { LogoMarquee } from "./LogoMarquee";
+export { ProgramsPreview } from "./ProgramsPreview";
+export { HowItWorks } from "./HowItWorks";
+export { WhyGeneZ } from "./WhyGeneZ";
+export { Testimonials } from "./Testimonials";
+export { PlacementSupport } from "./PlacementSupport";
+export { Accreditations } from "./Accreditations";
+export { PreFooterCta } from "./PreFooterCta";
+export { Footer } from "./Footer";

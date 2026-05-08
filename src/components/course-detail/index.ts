@@ -1,0 +1,15 @@
+export { CareerOutcomes } from "./CareerOutcomes";
+export { CourseHero } from "./CourseHero";
+export { CourseDetailHero } from "./CourseDetailHero";
+export { CourseTestimonialsSection } from "./CourseTestimonialsSection";
+export { CurriculumAccordion } from "./CurriculumAccordion";
+export { EnrollmentForm } from "./EnrollmentForm";
+export { StickyEnrollBar } from "./StickyEnrollBar";
+export { ToolsCovered } from "./ToolsCovered";
+export { WhatYouLearn } from "./WhatYouLearn";
+export { WhoCanJoin } from "./WhoCanJoin";
+export { ProgramBenefits } from "./ProgramBenefits";
+export { ProgramOverview } from "./ProgramOverview";
+export { CertificateSection } from "./CertificateSection";
+export { BatchDetails } from "./BatchDetails";
+export { FAQ } from "./FAQ";
