@@ -79,7 +79,7 @@ export function Testimonials() {
           >
             {reviews.map((t) => (
               <SwiperSlide key={t.name} className="h-auto">
-                <blockquote className="font-display flex h-full min-h-[240px] flex-col overflow-hidden rounded-2xl border border-black/5 bg-[#ffffff] p-5 transition-transform duration-300 ease-out hover:-translate-y-1 sm:min-h-[260px] sm:p-6">
+                <blockquote className="font-sans flex h-full min-h-[240px] flex-col overflow-hidden rounded-2xl border border-black/5 bg-[#ffffff] p-5 font-normal transition-transform duration-300 ease-out hover:-translate-y-1 sm:min-h-[260px] sm:p-6">
                   <Stars n={t.stars} />
                   <p className="mt-4 flex-1 text-[17px] leading-relaxed text-[#374151]">
                     &ldquo;{t.quote}&rdquo;

@@ -7,5 +7,4 @@ export { WhyGeneZ } from "./WhyGeneZ";
 export { Testimonials } from "./Testimonials";
 export { PlacementSupport } from "./PlacementSupport";
 export { Accreditations } from "./Accreditations";
-export { PreFooterCta } from "./PreFooterCta";
 export { Footer } from "./Footer";

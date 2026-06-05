@@ -1,171 +1,139 @@
-﻿"use client";
+"use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { Reveal } from "@/components/ui";
 
-type EligibilityCard = {
-  icon: string;
+type EligibilityItem = {
+  icon: "pharmacy" | "life" | "bioinfo" | "healthcare" | "data";
   title: string;
-  gradient: string;
-  degrees: string[];
-  specializations: string[];
-  domains: string[];
-  audience: string[];
+  items: string[];
 };
 
-const eligibilityCards: EligibilityCard[] = [
+const eligibilityItems: EligibilityItem[] = [
+  { icon: "pharmacy", title: "Pharmacy", items: ["B.Pharm", "M.Pharm", "Pharm.D"] },
   {
-    icon: "PH",
-    title: "Pharmacy",
-    gradient: "from-[#6a2169] to-[#7b2979]",
-    degrees: ["B.Pharm", "M.Pharm", "Pharm D", "D.Pharm"],
-    specializations: ["Pharmacy", "Clinical Pharmacy", "Hospital Pharmacy", "Pharmaceutical Sciences"],
-    domains: ["Clinical Data Management", "Clinical Research", "Pharmacovigilance", "Medical Coding"],
-    audience: ["Freshers", "Final Year Students", "Career Switchers"],
-  },
-  {
-    icon: "LS",
+    icon: "life",
     title: "Life Sciences",
-    gradient: "from-[#4f2570] to-[#6d2a87]",
-    degrees: ["B.Sc", "M.Sc"],
-    specializations: ["Microbiology", "Biochemistry", "Zoology", "Life Sciences"],
-    domains: ["Clinical Research", "Healthcare Operations", "Medical Documentation"],
-    audience: ["Freshers", "Healthcare Learners"],
+    items: ["Biotechnology", "Microbiology", "Biochemistry", "Genetics", "Zoology", "Botany"],
   },
   {
-    icon: "BB",
+    icon: "bioinfo",
     title: "Biotechnology & Bioinformatics",
-    gradient: "from-[#58245f] to-[#7b2979]",
-    degrees: ["B.Sc", "M.Sc", "B.Tech"],
-    specializations: ["Biotechnology", "Bioinformatics", "Genetic Engineering"],
-    domains: ["Clinical Research", "Data Management", "Healthcare Analytics"],
-    audience: ["Final Year Students", "Career Switchers"],
+    items: ["Bioinformatics", "Genomics", "Biotechnology Engineering"],
   },
   {
-    icon: "HA",
+    icon: "healthcare",
     title: "Healthcare & Allied Sciences",
-    gradient: "from-[#462766] to-[#6a2d83]",
-    degrees: ["MBBS", "BDS", "BPT", "Allied Health Sciences"],
-    specializations: ["Nursing", "Physiotherapy", "Medical Lab Technology"],
-    domains: ["Clinical Operations", "Medical Coding", "Healthcare Documentation"],
-    audience: ["Freshers", "Healthcare Professionals"],
+    items: ["Nursing", "Physiotherapy", "Medical Laboratory Technology", "Allied Health Sciences"],
   },
   {
-    icon: "ET",
-    title: "Engineering & Technology",
-    gradient: "from-[#52256f] to-[#7b2979]",
-    degrees: ["B.Tech", "B.E"],
-    specializations: ["Biomedical Engineering", "Biotechnology", "Bioinformatics", "Computer Science", "Information Technology"],
-    domains: ["Healthcare Technology", "Clinical SaaS", "Healthcare Analytics"],
-    audience: ["Tech Learners", "Career Switchers"],
+    icon: "data",
+    title: "Computer Science & Data Enthusiasts",
+    items: ["Computer Science", "Information Technology", "Biomedical Engineering", "Career Transition Learners"],
   },
 ];
 
-function Label({ text }: { text: string }) {
-  return <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">{text}</p>;
-}
-
-function Chip({ text }: { text: string }) {
-  return (
-    <span className="rounded-full border border-purple-100 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700">
-      {text}
-    </span>
-  );
+function EligibilityIcon({ icon }: { icon: EligibilityItem["icon"] }) {
+  const cls = "h-5 w-5 text-[#7b2979]";
+  switch (icon) {
+    case "pharmacy":
+      return <svg viewBox="0 0 24 24" fill="none" className={cls} aria-hidden><path d="M8 4h8v4H8V4Zm-3 6h14v10H5V10Zm3 3h8v2H8v-2Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>;
+    case "life":
+      return <svg viewBox="0 0 24 24" fill="none" className={cls} aria-hidden><path d="M12 20c5-2 8-6.2 8-12-5.8 0-8 2.9-8 6.6C12 10.9 9.8 8 4 8c0 5.8 3 10 8 12Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>;
+    case "bioinfo":
+      return <svg viewBox="0 0 24 24" fill="none" className={cls} aria-hidden><path d="M7 5v14m10-14v14M7 9h10M7 15h10M10 5v14m4-14v14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+    case "healthcare":
+      return <svg viewBox="0 0 24 24" fill="none" className={cls} aria-hidden><path d="M12 21s-7-3.8-7-9.5A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 7 3.5C19 17.2 12 21 12 21Z" stroke="currentColor" strokeWidth="1.6" /><path d="M12 10v4m-2-2h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+    default:
+      return <svg viewBox="0 0 24 24" fill="none" className={cls} aria-hidden><path d="M7 8h10M7 12h6m-6 4h10M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>;
+  }
 }
 
 export function WhoCanJoin() {
-  const [openCards, setOpenCards] = useState<Record<string, boolean>>({});
-
-  const toggleCard = (title: string) => {
-    setOpenCards((prev) => ({ ...prev, [title]: !prev[title] }));
-  };
+  const reduce = useReducedMotion();
+  const [openIndex, setOpenIndex] = useState(0);
 
   return (
     <section className="section-surface py-16 sm:py-20" aria-labelledby="who-can-join-heading">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
-          <h2 id="who-can-join-heading" className="heading-section-title">
-            Who Is This Program For?
+          <h2 id="who-can-join-heading" className="heading-section-title font-extrabold">
+            Eligibility &amp; Ideal Candidates
           </h2>
-          <p className="mt-3 text-lg text-[#6b7280]">
-            Designed for students, freshers, and healthcare learners from life science and healthcare backgrounds.
+          <p className="mt-3 text-lg text-[#374151]">
+            Designed for students, freshers, graduates, and professionals from life science, healthcare, and
+            data-driven backgrounds.
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {eligibilityCards.map((card, i) => {
-            const isOpen = !!openCards[card.title];
+        <div className="mx-auto mt-12 max-w-5xl space-y-4">
+          {eligibilityItems.map((item, index) => {
+            const isOpen = openIndex === index;
             return (
-              <Reveal key={card.title} delay={i * 0.04}>
+              <Reveal key={item.title} delay={index * 0.04}>
                 <article
-                  className="group relative overflow-hidden rounded-2xl border border-purple-100 bg-gradient-to-b from-purple-50/60 to-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                  className={`overflow-hidden rounded-[18px] border bg-white shadow-[0_14px_34px_rgba(20,16,28,0.09)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(20,16,28,0.12)] ${
+                    isOpen ? "border-[rgba(123,41,121,0.42)]" : "border-[rgba(17,24,39,0.14)] hover:border-[rgba(123,41,121,0.28)]"
+                  }`}
                 >
-                  <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-purple-100/70 ring-inset" />
-                  <div className="pointer-events-none absolute -right-8 -top-8 h-16 w-16 rounded-full bg-purple-100/45 blur-2xl transition-all duration-300 group-hover:scale-105" />
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                    aria-expanded={isOpen}
+                    aria-controls={`eligibility-panel-${index}`}
+                    id={`eligibility-trigger-${index}`}
+                    className={`group relative flex w-full items-center gap-4 px-5 py-5 text-left transition-all duration-300 hover:bg-[rgba(123,41,121,0.05)] sm:px-6 ${
+                      isOpen ? "bg-[linear-gradient(180deg,#ffffff_0%,#fcf8fd_100%)]" : ""
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-0 top-0 h-full w-[5px] rounded-r ${
+                        isOpen ? "bg-[#7b2979]" : "bg-transparent"
+                      }`}
+                      aria-hidden
+                    />
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[rgba(123,41,121,0.28)] bg-[rgba(123,41,121,0.12)]">
+                      <EligibilityIcon icon={item.icon} />
+                    </span>
+                    <span className="min-w-0 flex-1 pr-2 text-[1.25rem] font-extrabold tracking-[-0.02em] text-[#140f1d] sm:text-[1.4rem]">
+                      {item.title}
+                    </span>
+                    <ChevronDown
+                      className={`h-5 w-5 shrink-0 text-[#7b2979] transition-transform duration-300 ${
+                        isOpen ? "rotate-180" : "rotate-0"
+                      }`}
+                      aria-hidden
+                    />
+                  </button>
 
-                  <div className="relative p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-purple-100 bg-purple-50 text-[10px] font-semibold tracking-[0.08em] text-purple-700">
-                          {card.icon}
-                        </span>
-                        <h3 className="text-[15px] font-semibold tracking-[-0.15px] text-zinc-900">{card.title}</h3>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => toggleCard(card.title)}
-                        aria-expanded={isOpen}
-                        aria-label={`Toggle eligibility details for ${card.title}`}
-                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-purple-100 bg-purple-50 text-base text-purple-700 transition-all duration-200 hover:scale-[1.03] hover:bg-purple-100 ${isOpen ? "bg-purple-100" : "bg-purple-50"}`}
+                  <AnimatePresence initial={false}>
+                    {isOpen ? (
+                      <motion.div
+                        id={`eligibility-panel-${index}`}
+                        role="region"
+                        aria-labelledby={`eligibility-trigger-${index}`}
+                        initial={reduce ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                        transition={{ duration: reduce ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
                       >
-                        <span className={`leading-none transition-transform duration-300 ${isOpen ? "rotate-180" : "rotate-0"}`}>⌄</span>
-                      </button>
-                    </div>
-
-                    <div className={`grid transition-all duration-300 ease-out ${isOpen ? "mt-3 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-90"}`}>
-                      <div className="overflow-hidden">
-                        <div className="space-y-4 border-t border-purple-100 pt-4">
-                          <div>
-                            <Label text="Eligible Degrees" />
-                            <div className="mt-2.5 flex flex-wrap gap-2">
-                              {card.degrees.map((item) => (
-                                <Chip key={item} text={item} />
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="border-t border-purple-100 pt-4">
-                            <Label text="Specializations" />
-                            <div className="mt-2.5 flex flex-wrap gap-2">
-                              {card.specializations.map((item) => (
-                                <Chip key={item} text={item} />
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="border-t border-purple-100 pt-4">
-                            <Label text="Eligible Domains" />
-                            <div className="mt-2.5 flex flex-wrap gap-2">
-                              {card.domains.map((item) => (
-                                <Chip key={item} text={item} />
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="border-t border-purple-100 pt-4">
-                            <Label text="Suitable For" />
-                            <div className="mt-2.5 flex flex-wrap gap-2">
-                              {card.audience.map((item) => (
-                                <Chip key={item} text={item} />
-                              ))}
-                            </div>
-                          </div>
+                        <div className="border-t border-[rgba(123,41,121,0.2)] px-6 py-5 sm:px-7 sm:py-6">
+                          <ul className="grid gap-x-8 gap-y-2.5 text-sm text-[#1f2937] sm:grid-cols-2 sm:text-[15px]">
+                            {item.items.map((entry) => (
+                              <li key={entry} className="flex items-start gap-2.5 leading-6">
+                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7b2979]" aria-hidden />
+                                <span>{entry}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
-                      </div>
-                    </div>
-                  </div>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </article>
               </Reveal>
             );

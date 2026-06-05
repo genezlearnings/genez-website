@@ -89,7 +89,7 @@ export function Accreditations() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
               viewport={{ once: true }}
-              className="font-display mx-auto mb-4 mt-4 max-w-[800px] text-balance text-[28px] font-semibold leading-[1.3] tracking-[-0.3px] text-[#111827] sm:text-[36px] md:text-[42px]"
+              className="font-sans mx-auto mb-4 mt-4 max-w-[800px] text-balance text-[28px] font-semibold leading-[1.22] tracking-[-0.03em] text-[#111827] sm:text-[36px] md:text-[42px]"
             >
               Trusted & Recognized Across India
             </motion.h2>

@@ -5,7 +5,11 @@ import { ArrowRight, CheckCircle2, LoaderCircle, MessageCircle } from "lucide-re
 import { FormEvent, useMemo, useState } from "react";
 
 import { formatInr } from "@/lib/format";
-import { razorpayPaymentLinkWithCourse, whatsappInquiry } from "@/lib/site";
+import {
+  getFormspreeEnrollmentEndpoint,
+  razorpayPaymentLinkWithCourse,
+  whatsappInquiry,
+} from "@/lib/site";
 
 type EnrollmentFormProps = {
   price: number;
@@ -126,9 +130,12 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
     return link ? razorpayPaymentLinkWithCourse(link, courseName) : undefined;
   }, [courseName, paymentLink]);
 
+  const formspreeEndpoint = getFormspreeEnrollmentEndpoint(courseName);
+  const usesFormspree = Boolean(formspreeEndpoint);
+
   const yearValidationMessage = getYearValidationMessage(category, yearOfPassing, currentYear);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!name.trim() || !phone.trim() || !email.trim() || !qualification || !category || !yearOfPassing) {
@@ -141,7 +148,7 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
       return;
     }
 
-    if (!paymentHref) {
+    if (!usesFormspree && !paymentHref) {
       setError(`Add the ${courseName} Razorpay link to enable enrollment.`);
       return;
     }
@@ -149,12 +156,40 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
     setError("");
     setIsSubmitting(true);
 
-    if (typeof window !== "undefined") {
-      window.open(paymentHref, "_blank", "noopener,noreferrer");
-    }
+    try {
+      if (formspreeEndpoint) {
+        const response = await fetch(formspreeEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+            category,
+            qualification,
+            yearOfPassing,
+            course: courseName,
+          }),
+        });
 
-    setSubmitted(true);
-    setIsSubmitting(false);
+        if (!response.ok) {
+          throw new Error("Formspree submission failed");
+        }
+      }
+
+      if (paymentHref && typeof window !== "undefined") {
+        window.open(paymentHref, "_blank", "noopener,noreferrer");
+      }
+
+      setSubmitted(true);
+    } catch {
+      setError("Something went wrong. Please try again or contact us on WhatsApp.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const whatsappHref = whatsappInquiry(
@@ -177,7 +212,7 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
           <span className="text-base text-[#98a2b3] line-through">{formatInr(originalPrice)}</span>
         )}
       </div>
-      <p className="mt-1 text-sm font-medium text-[var(--primary)]">Early access pricing</p>
+      <p className="mt-1 text-sm font-medium text-[var(--primary)]">Launch Cohort Pricing</p>
 
       <AnimatePresence mode="wait">
         {submitted ? (
@@ -193,9 +228,19 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#14532d]">Enrollment link opened</p>
+                <p className="text-sm font-semibold text-[#14532d]">
+                  {usesFormspree && !paymentHref
+                    ? "Enrollment request received"
+                    : paymentHref
+                      ? "Enrollment link opened"
+                      : "Enrollment request received"}
+                </p>
                 <p className="mt-1 text-xs leading-5 text-[#3f5f49]">
-                  Complete your Razorpay payment, then use WhatsApp below if you want help from the team.
+                  {usesFormspree && !paymentHref
+                    ? "Our team will review your details and contact you shortly with next steps."
+                    : paymentHref
+                      ? "Complete your Razorpay payment, then use WhatsApp below if you want help from the team."
+                      : "Our team will contact you shortly with next steps."}
                 </p>
               </div>
             </div>
@@ -340,8 +385,14 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
               disabled={isSubmitting}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
-              {isSubmitting ? "Opening payment..." : `Enroll Now - ${formatInr(price)}`}
+              {isSubmitting ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" />
+              ) : null}
+              {isSubmitting
+                ? usesFormspree
+                  ? "Submitting..."
+                  : "Opening payment..."
+                : `Enroll Now - ${formatInr(price)}`}
               {!isSubmitting ? <ArrowRight className="h-4 w-4" /> : null}
             </button>
 

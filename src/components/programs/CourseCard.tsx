@@ -10,7 +10,7 @@ import { formatInr } from "@/lib/format";
 
 import { CardIconDuration, CardIconTrack, CardIconWhatsApp, CardLiveDot } from "./card-icons";
 
-const CARD_IMAGE_HEIGHT_PX = 176;
+const CARD_IMAGE_HEIGHT_PX = 208;
 
 type CourseCardProps = {
   program: Program;
@@ -83,11 +83,11 @@ export function CourseCard({ program, whatsappHref }: CourseCardProps) {
   const durationPart = durationPartRaw
     ? durationPartRaw.replace(/\b(days|day|weeks|week)\b/i, (m) => m[0].toUpperCase() + m.slice(1).toLowerCase())
     : program.duration;
-  const livePart = livePartRaw ?? "Live";
+  const livePart = livePartRaw ?? "Live Mentorship";
 
   return (
     <motion.article
-      className="group/card relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[rgba(0,0,0,0.06)] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.06)] transition-all duration-300 ease-out hover:border-[rgba(0,0,0,0.08)] hover:shadow-[0_14px_40px_rgba(0,0,0,0.08)]"
+      className="group/card relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[rgba(0,0,0,0.08)] bg-white shadow-[0_10px_28px_rgba(123,41,121,0.08)] transition-all duration-300 ease-out hover:border-[rgba(123,41,121,0.16)] hover:shadow-[0_16px_44px_rgba(123,41,121,0.14)]"
       whileHover={cardMotion}
       initial={false}
     >
@@ -108,7 +108,7 @@ export function CourseCard({ program, whatsappHref }: CourseCardProps) {
             alt={imageAlt}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 320px"
-            className={`object-cover object-center transition-transform duration-500 ease-out ${
+            className={`object-cover object-center transition-transform duration-300 ease-out ${
               reduce ? "" : "group-hover/card:scale-105"
             }`}
           />
@@ -166,7 +166,7 @@ export function CourseCard({ program, whatsappHref }: CourseCardProps) {
           </div>
 
           <div className="mt-5 border-t border-[rgba(0,0,0,0.06)] pt-4">
-            <p className="text-[11px] font-medium text-[#9ca3af]">Early access pricing</p>
+            <p className="text-[11px] font-medium text-[#9ca3af]">Launch Cohort Pricing</p>
             <div className="mt-2 flex flex-wrap items-baseline">
               <span className="text-[22px] font-semibold tabular-nums tracking-tight text-[#111827]">
                 {formatInr(program.salePrice)}
@@ -188,7 +188,7 @@ export function CourseCard({ program, whatsappHref }: CourseCardProps) {
 
           {(program.nextBatch || program.seatsLeft) && (
             <div className="mt-4 space-y-1 text-xs font-medium text-[#0F172A]/65">
-              {program.nextBatch ? <p>Next Batch: {program.nextBatch}</p> : null}
+              {program.nextBatch ? <p>{program.nextBatch}</p> : null}
               {program.seatsLeft ? <p className="text-[var(--primary)]">{program.seatsLeft}</p> : null}
             </div>
           )}

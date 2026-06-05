@@ -1,13 +1,19 @@
 export type ProgramCategory = "career" | "skill-based";
 
 export type CurriculumModule = {
+  /** Module number (1-based). Derived from index when omitted. */
+  module?: number;
+  /** e.g. "Weeks 1–2" */
+  duration?: string;
   title: string;
-  bullets: string[];
+  bullets?: string[];
+  topics?: string[];
 };
 
 export type CareerOutcome = {
   role: string;
   salaryRange: string;
+  level?: string;
   note?: string;
 };
 
@@ -23,6 +29,50 @@ export type ProgramCardBadge = {
   position: "top-left" | "top-right";
   /** gradient = brand ribbon; subtle = frosted outline */
   variant?: "gradient" | "subtle";
+};
+
+export type ProgramOverviewFeatureIcon = "live" | "mentor" | "assignments" | "certificate";
+
+export type ProgramOverviewFeature = {
+  title: string;
+  icon: ProgramOverviewFeatureIcon;
+};
+
+/** Detail-page “About The Program” section content. */
+export type ProgramOverviewContent = {
+  sectionTitle: string;
+  heading: string;
+  description: string;
+  highlights: string[];
+  features: ProgramOverviewFeature[];
+};
+
+export type WhyProgramFeatureCard = {
+  title: string;
+  chartLabel: string;
+  description: string;
+  metric: { value: string; caption: string };
+  visual: "growth";
+};
+
+export type WhyProgramOutcomeCard = {
+  sectionTitle: string;
+  heading: string;
+  description: string;
+};
+
+export type WhyProgramSkillsCard = {
+  sectionTitle: string;
+  skills: string[];
+};
+
+/** Career snapshot section on program detail pages. */
+export type WhyProgramContent = {
+  sectionTitle: string;
+  sectionSubtitle: string;
+  feature: WhyProgramFeatureCard;
+  outcome: WhyProgramOutcomeCard;
+  skills: WhyProgramSkillsCard;
 };
 
 /**
@@ -65,6 +115,16 @@ export type Program = {
   paymentLink?: string;
   /** Custom label for payment CTA when needed. */
   paymentLabel?: string;
+  /** Optional internship pathway callout for program detail pages. */
+  internshipPathway?: {
+    badge: string;
+    title: string;
+    description: string;
+  };
+  /** Premium “About The Program” block for detail pages (optional per program). */
+  overview?: ProgramOverviewContent;
+  /** “Why [Program]?” career-outcome style section (optional per program). */
+  whyProgram?: WhyProgramContent;
   /** Surface on homepage "Popular Programs" (best offerings teaser) */
   featured: boolean;
   /** Sort order among featured programs on home (ascending); ties use catalog order */
@@ -110,18 +170,30 @@ function toProgram(p: ProgramData): Program {
     trustSignals: meta.trustSignals ?? undefined,
     paymentLink: enrollment.paymentLink ?? undefined,
     paymentLabel: enrollment.paymentLabel ?? undefined,
+    internshipPathway: meta.internshipPathway ?? undefined,
+    overview: meta.overview ?? undefined,
+    whyProgram: meta.whyProgram ?? undefined,
     featured: Boolean(card.featured),
     featuredRank: card.featuredRank ?? undefined,
     listPrice: p.originalPrice,
     salePrice: p.price,
     learnings: p.learningOutcomes,
-    curriculum: p.curriculum.map((m) => ({ title: m.title, bullets: m.topics })),
-    tools: p.tools,
-    careerOutcomes: p.careerOutcomes.map((o) => ({
-      role: o.role,
-      salaryRange: o.salary,
-      note: o.note || undefined,
+    curriculum: p.curriculum.map((m, index) => ({
+      module: m.module ?? index + 1,
+      duration: m.duration ?? undefined,
+      title: m.title,
+      bullets: m.bullets ?? m.topics ?? [],
     })),
+    tools: p.tools,
+    careerOutcomes: p.careerOutcomes.map((o) => {
+      const outcome = o as { role: string; salary: string; level?: string; note?: string };
+      return {
+        role: outcome.role,
+        salaryRange: outcome.salary,
+        level: outcome.level,
+        note: outcome.note,
+      };
+    }),
     testimonials: meta.testimonials ?? [],
   };
 }

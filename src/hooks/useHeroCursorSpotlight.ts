@@ -10,7 +10,7 @@ function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
-/** Sets `--x` / `--y` (percent) on the hero for `.hero-cursor-spotlight`. */
+/** Sets `--x` / `--y` (percent) on the hero for cursor vignette + ambient spotlight layers. */
 export function useHeroCursorSpotlight(disabled: boolean) {
   const ref = useRef<HTMLElement | null>(null);
 

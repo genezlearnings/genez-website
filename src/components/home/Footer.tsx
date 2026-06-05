@@ -11,14 +11,11 @@ import {
   SOCIAL_LINKS,
 } from "@/lib/site";
 
-import { PreFooterCta } from "./PreFooterCta";
-
 const programLinks = [
   { href: "/programs/cdm-job-ready", label: "Clinical Data Management", external: false },
   { href: "/programs/crc-starter", label: "Clinical Research Coordinator", external: false },
   { href: "/programs/medical-coding-pro", label: "Medical Coding", external: false },
   { href: "/programs/sas-clinical-trials", label: "SAS Programming", external: false },
-  { href: "/internships", label: "Internship Program", external: false },
 ] as const;
 
 const companyLinks = [
@@ -35,18 +32,16 @@ const footerSectionHeadingClass =
 const footerFieldLabelClass =
   "text-xs font-semibold uppercase tracking-[0.18em] text-white/45";
 
-const footerLinkClass =
-  "inline-flex text-sm leading-snug text-white/80 transition-[color,transform] duration-200 ease-out hover:translate-x-1 hover:text-[var(--primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300/45";
+const footerLinkClass = "footer-link";
 
 const footerNavLinkClass = `${footerLinkClass} block`;
 
-const socialIconClass =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white/70 transition-[border-color,box-shadow,background-color,color,transform] duration-300 ease-out hover:scale-110 hover:border-[var(--primary)]/55 hover:bg-[var(--primary)] hover:text-white hover:shadow-[0_16px_50px_rgba(74, 15, 94, 0.35)]";
+const footerWhatsAppClass = "footer-link footer-link--whatsapp";
+
+const socialIconClass = "footer-social-icon";
 
 export function Footer() {
   return (
-    <>
-      <PreFooterCta />
       <footer className="site-footer relative overflow-hidden bg-transparent">
         <div className="h-px w-full bg-white/[0.06]" aria-hidden />
         <div className="border-t border-white/[0.10]">
@@ -55,16 +50,20 @@ export function Footer() {
               <div className="md:col-span-2 lg:col-span-1">
                 <Link href="/" className="inline-flex items-center gap-2.5">
                   <Image
-                    src="/genez1.png"
+                    src="/genez1.png?v=2"
                     alt="GeneZ logo"
                     width={56}
                     height={56}
                     className="h-12 w-12 object-contain brightness-0 invert drop-shadow-[0_0_14px_rgba(74, 15, 94, 0.18)]"
                     priority
                   />
-                  <span className="font-display text-lg font-semibold tracking-tight text-white">
-                    {SITE_NAME_SHORT}
-                    <span className="font-medium text-white/45"> Learnings</span>
+                  <span className="footer-brand-label font-sans">
+                    <span className="footer-brand-name text-xl font-bold tracking-tight text-white sm:text-2xl">
+                      {SITE_NAME_SHORT}
+                    </span>
+                    <span className="footer-brand-suffix text-base font-medium tracking-wide text-white sm:text-lg">
+                      Learnings
+                    </span>
                   </span>
                 </Link>
                 <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/55">
@@ -134,7 +133,7 @@ export function Footer() {
                       href={SITE_WHATSAPP_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#25D366] transition-[transform,color] duration-200 ease-out hover:translate-x-1 hover:text-[#34d399]"
+                      className={`mt-2 ${footerWhatsAppClass}`}
                     >
                       Chat with us
                     </a>
@@ -204,7 +203,7 @@ export function Footer() {
 
             <div className="mt-14 flex flex-col items-center gap-2 border-t border-white/[0.08] pt-8 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <p className="text-center text-sm text-white/45 sm:text-left">
-                © 2026 {SITE_NAME}. Built for life science careers in India.
+                © 2023 {SITE_NAME}. Built to Evolve.
               </p>
               <p className="text-center text-[11px] font-normal leading-snug text-white/[0.55] sm:text-right">
                 Designed by{" "}
@@ -212,7 +211,7 @@ export function Footer() {
                   href="https://torotech.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white/[0.55] underline-offset-2 transition-[color] hover:text-white/80 hover:underline"
+                  className="footer-credit-link"
                 >
                   ToroTech
                 </a>
@@ -221,7 +220,6 @@ export function Footer() {
           </div>
         </div>
       </footer>
-    </>
   );
 }
 

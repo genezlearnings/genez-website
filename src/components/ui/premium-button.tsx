@@ -34,7 +34,7 @@ type PremiumLinkProps = {
 };
 
 const linkBase =
-  "relative overflow-hidden font-semibold transition-[box-shadow,transform] duration-200 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e9d5ff]/75 active:scale-[0.98]";
+  "font-sans relative overflow-hidden font-semibold transition-[box-shadow,transform,letter-spacing,color] duration-200 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e9d5ff]/75 active:scale-[0.98] hover:tracking-[0.03em]";
 
 export function PremiumLink({ href, variant, children, className = "", external, onClick }: PremiumLinkProps) {
   const variants = {

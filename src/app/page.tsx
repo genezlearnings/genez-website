@@ -15,8 +15,9 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main className="flex-1 overflow-x-hidden bg-white">
+      <main className="relative flex flex-1 flex-col overflow-x-hidden bg-white">
         <Hero />
+        <div className="home-page-body relative z-[2] bg-white">
         <ProgramsPreview />
         <HowItWorks />
         <PlacementSupport />
@@ -24,6 +25,7 @@ export default function Home() {
         <WhyGeneZ />
         <LogoMarquee />
         <Testimonials />
+        </div>
       </main>
       <Footer />
     </>

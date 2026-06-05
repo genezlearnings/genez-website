@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "919876543210";
+const WHATSAPP_NUMBER = "919994481981";
 
 /** Display name — use in titles, headings, and UI copy. */
 export const SITE_NAME = "GeneZ Learnings";
@@ -9,17 +9,17 @@ export const DISCORD_INVITE_URL = "https://discord.gg/genez-learnings";
 
 /** Footer & social — update with your real channels. */
 export const SITE_EMAIL = "hello@genezlearnings.com";
-export const SITE_PHONE_DISPLAY = "+91 98765 43210";
+export const SITE_PHONE_DISPLAY = "+91 9994481981";
 /** E.164-style for tel: links (match your real number). */
-export const SITE_PHONE_TEL = "+919876543210";
+export const SITE_PHONE_TEL = "+919994481981";
 export const SITE_WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
 
 export const SOCIAL_LINKS = {
   whatsapp: SITE_WHATSAPP_URL,
   discord: DISCORD_INVITE_URL,
-  instagram: "https://www.instagram.com/genezlearnings/",
-  linkedin: "https://www.linkedin.com/company/genez-learnings",
-  youtube: "https://www.youtube.com/@genezlearnings",
+  instagram: "https://www.instagram.com/genez_learnings?igsh=NncxaTk4c2tiZjNo",
+  linkedin: "https://www.linkedin.com/company/gene-z-learnings/",
+  youtube: "https://www.youtube.com/@GeneZLearnings-23",
 } as const;
 
 export function whatsappInquiry(message: string) {
@@ -36,3 +36,18 @@ export function razorpayPaymentLinkWithCourse(paymentLink: string, courseName: s
 export const defaultWhatsappUrl = whatsappInquiry(
   "Hi, I'm interested in GeneZ Learnings CDM program",
 );
+
+/** Formspree endpoints for program enrollment submissions (keyed by program title). */
+export const FORMSPREE_ENROLLMENT_BY_PROGRAM: Record<string, string> = {
+  "Clinical Data Management": "https://formspree.io/f/xgoqdgzk",
+  "Clinical Research Coordinator": "https://formspree.io/f/mojbrgle",
+  "Medical Coding": "https://formspree.io/f/xzdwwrjp",
+  "SAS for Clinical Trials": "https://formspree.io/f/mojbbdkv",
+};
+
+export function getFormspreeEnrollmentEndpoint(courseName: string): string | undefined {
+  return FORMSPREE_ENROLLMENT_BY_PROGRAM[courseName];
+}
+
+/** Formspree endpoint for the Contact page enquiry form. */
+export const FORMSPREE_CONTACT_URL = "https://formspree.io/f/xqejnrbr";

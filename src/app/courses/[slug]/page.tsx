@@ -1,7 +1,7 @@
 import { courses } from "@/data/courses";
 import { notFound } from "next/navigation";
 
-import CourseHero from "@/components/course/CourseHero";
+import { CourseHero } from "@/components/course/CourseHero";
 import WhatYouLearn from "@/components/course/WhatYouLearn";
 import CurriculumAccordion from "@/components/course/CurriculumAccordion";
 import ToolsCovered from "@/components/course/ToolsCovered";

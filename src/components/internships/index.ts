@@ -1,1 +1,0 @@
-export { InternshipsContent } from "./InternshipsContent";

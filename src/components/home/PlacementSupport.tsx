@@ -1,4 +1,4 @@
-import { PremiumLink, Reveal, SectionHeading } from "@/components/ui";
+import { Reveal, SectionHeading } from "@/components/ui";
 
 type SupportItem = {
   title: string;
@@ -60,15 +60,6 @@ export function PlacementSupport() {
               ))}
               </ul>
 
-              <div className="mt-6">
-                <PremiumLink
-                  href="#join"
-                  variant="ghost"
-                  className="inline-flex w-full items-center justify-center rounded-full border border-white/20 bg-white/10 px-7 py-3.5 text-base font-semibold text-white transition-[transform,background-color,border-color,box-shadow] duration-200 hover:-translate-y-px hover:border-white/30 hover:bg-white/15 hover:shadow-[0_16px_44px_rgba(0,0,0,0.22)] sm:w-auto"
-                >
-                  Talk to Advisor
-                </PremiumLink>
-              </div>
             </div>
           </div>
         </div>

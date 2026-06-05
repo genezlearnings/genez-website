@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 type CourseHeroProps = {
   title: string;
   subtitle: string;
-  bullets: string[];
+  bullets: readonly string[];
   duration: string;
   level: string;
   discountText?: string;
@@ -32,7 +32,7 @@ export function CourseHero({
   void originalPrice;
 
   const showPricingDetails = courseName === "Clinical Data Management";
-  const trustIndicators = ["25+ Students Trained", "Beginner Friendly", "Live Training"];
+  const trustIndicators = ["Beginner Friendly", "Live Training"];
   const postEnrollmentItems = [
     "Instant confirmation",
     "Batch details shared on WhatsApp",
@@ -48,17 +48,22 @@ export function CourseHero({
       <div className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-[#e6c77a]/20 blur-[90px]" aria-hidden />
       <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[var(--primary)]/40 blur-[80px]" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <nav className="text-sm text-white/75" aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2">
+        <nav className="text-sm" aria-label="Breadcrumb">
+          <ol className="flex flex-wrap items-center gap-2.5">
             <li>
-              <Link href="/programs" className="transition-colors hover:text-[#f3ead1]">
+              <Link
+                href="/programs"
+                className="text-white transition-opacity duration-200 hover:opacity-80 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
+              >
                 Programs
               </Link>
             </li>
-            <li className="text-white/40" aria-hidden>
+            <li className="text-white/35" aria-hidden>
               /
             </li>
-            <li className="line-clamp-2 font-medium text-white/95">{title}</li>
+            <li className="line-clamp-2 font-medium text-white" aria-current="page">
+              {title}
+            </li>
           </ol>
         </nav>
 

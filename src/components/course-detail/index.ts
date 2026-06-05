@@ -13,3 +13,4 @@ export { ProgramOverview } from "./ProgramOverview";
 export { CertificateSection } from "./CertificateSection";
 export { BatchDetails } from "./BatchDetails";
 export { FAQ } from "./FAQ";
+export { WhyProgramSection } from "./WhyProgramSection";
