@@ -1,71 +1,40 @@
-import { Reveal, SectionHeading } from "@/components/ui";
+import { Compass } from "lucide-react";
+import Link from "next/link";
 
-type SupportItem = {
-  title: string;
-};
-
-const items: SupportItem[] = [
-  { title: "Resume Building" },
-  { title: "Mock Interviews" },
-  { title: "1:1 Career Guidance" },
-  { title: "Job Referrals" },
-];
+import { Reveal } from "@/components/ui";
 
 export function PlacementSupport() {
   return (
-    <section className="section-surface-warm py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start gap-10 lg:flex-row lg:gap-12">
-          <Reveal className="lg:col-span-6">
-            <SectionHeading
-              align="left"
-              eyebrow="Placement support"
-              title="We Don’t Just Teach. We Get You Placed."
-              description="From learning to interviews — we guide you with structured mentorship, real projects, and placement-focused support."
-            />
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              {[
-                "100+ Students Trained",
-                "Placed in CROs & Pharma",
-                "Interview-ready support",
-              ].map((stat) => (
-                <div
-                  key={stat}
-                  className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-semibold text-[#111111] shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
-                >
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--primary)]/10 text-[var(--primary)]">
-                    <span aria-hidden>✓</span>
-                  </span>
-                  <span className="whitespace-nowrap">{stat}</span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-          <div className="w-full lg:w-1/2">
-            <div className="rounded-[20px] bg-[linear-gradient(135deg,#1A0B2A_0%,#2A1240_58%,#3A1454_100%)] p-6 text-white shadow-[0_18px_50px_rgba(0,0,0,0.22)]">
-              <ul className="flex flex-col gap-3">
-              {items.map((it, i) => (
-                <Reveal key={it.title} delay={i * 0.06}>
-                  <li className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
-                      <span aria-hidden>✓</span>
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-base font-semibold text-white">{it.title}</p>
-                    </div>
-                  </li>
-                </Reveal>
-              ))}
-              </ul>
-
-            </div>
+    <section className="bg-[#f6f1f8] py-14 sm:py-16 lg:py-20" aria-labelledby="career-guidance-heading">
+      <div className="mx-auto w-full max-w-2xl px-4 text-center sm:px-6">
+        <Reveal>
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#4A0F5E]/10 text-[#4A0F5E]">
+            <Compass className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </div>
-        </div>
+          <p className="mt-4 font-sans text-xs font-semibold tracking-[0.18em] text-[#4A0F5E]">
+            CAREER GUIDANCE
+          </p>
+          <h2
+            id="career-guidance-heading"
+            className="mt-3 text-balance font-sans text-[32px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#171717] sm:text-[40px]"
+          >
+            Not sure where to start?
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-pretty text-base leading-relaxed text-[#404040] sm:text-[17px]">
+            Tell us about your background and goals. We&apos;ll help you explore the GeneZ program
+            that best fits your interests.
+          </p>
+          <div className="mt-7">
+            <Link
+              href="/contact"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#4A0F5E] px-7 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#3b0c4c]"
+            >
+              Talk to an Advisor
+            </Link>
+            <p className="mt-3 text-sm text-[#404040]">Personalized course guidance</p>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
 }
-
-

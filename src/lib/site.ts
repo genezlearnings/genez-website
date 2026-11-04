@@ -40,8 +40,11 @@ export const defaultWhatsappUrl = whatsappInquiry(
 /** Formspree endpoints for program enrollment submissions (keyed by program title). */
 export const FORMSPREE_ENROLLMENT_BY_PROGRAM: Record<string, string> = {
   "Clinical Data Management": "https://formspree.io/f/xgoqdgzk",
+  "Clinical Research & Clinical Data Management": "https://formspree.io/f/xgoqdgzk",
   "Clinical Research Coordinator": "https://formspree.io/f/mojbrgle",
   "Medical Coding": "https://formspree.io/f/xzdwwrjp",
+  /** Temporary shared inbox until a dedicated Applied Genomics & Bioinformatics Formspree form is created. */
+  "Applied Genomics & Bioinformatics": "https://formspree.io/f/xzdwwrjp",
   "SAS for Clinical Trials": "https://formspree.io/f/mojbbdkv",
 };
 

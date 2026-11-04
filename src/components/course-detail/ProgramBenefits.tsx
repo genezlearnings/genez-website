@@ -13,32 +13,40 @@ type ValueItem = {
   icon: "career" | "learning" | "mentor" | "curriculum";
 };
 
-const items: ValueItem[] = [
-  {
-    title: "Career Readiness",
-    description: "Build confidence for hiring rounds with proof, positioning, and support.",
-    points: ["Resume Guidance", "Interview Preparation", "Career Support", "Certificate"],
-    icon: "career",
-  },
-  {
-    title: "Hands-On Learning",
-    description: "Practice with real-world style tasks that mirror CDM team workflows.",
-    points: ["Practical Assignments", "Case Studies", "Exercises", "Industry Scenarios"],
-    icon: "learning",
-  },
-  {
-    title: "Expert Mentorship",
-    description: "Get guided learning support that keeps momentum high throughout the program.",
-    points: ["Live Sessions", "Mentor Guidance", "WhatsApp Support", "Doubt Clarification"],
-    icon: "mentor",
-  },
-  {
-    title: "Industry-Focused Curriculum",
-    description: "Learn what matters most in Clinical Data Management with a structured path.",
-    points: ["CDM Workflow", "Industry-Relevant Concepts", "Structured Learning Path"],
-    icon: "curriculum",
-  },
-];
+function getItems(combinedCourse: boolean): ValueItem[] {
+  return [
+    {
+      title: "Career Readiness",
+      description: "Build confidence for hiring rounds with proof, positioning, and support.",
+      points: ["Resume Guidance", "Interview Preparation", "Career Support", "Certificate"],
+      icon: "career",
+    },
+    {
+      title: "Hands-On Learning",
+      description: combinedCourse
+        ? "Practice EDC exercises, query work, and a capstone that follows a clinical study workflow."
+        : "Practice with real-world style tasks that mirror CDM team workflows.",
+      points: ["Practical Assignments", "Case Studies", "Exercises", "Industry Scenarios"],
+      icon: "learning",
+    },
+    {
+      title: "Expert Mentorship",
+      description: "Get guided learning support that keeps momentum high throughout the program.",
+      points: ["Live Sessions", "Mentor Guidance", "WhatsApp Support", "Doubt Clarification"],
+      icon: "mentor",
+    },
+    {
+      title: "Industry-Focused Curriculum",
+      description: combinedCourse
+        ? "Cover clinical research and clinical data management, from trial fundamentals and GCP through EDC and query work."
+        : "Learn what matters most in Clinical Data Management with a structured path.",
+      points: combinedCourse
+        ? ["Clinical Research", "Clinical Data Management", "Structured 12-Week Path"]
+        : ["CDM Workflow", "Industry-Relevant Concepts", "Structured Learning Path"],
+      icon: "curriculum",
+    },
+  ];
+}
 
 function ValueIcon({ icon }: { icon: ValueItem["icon"] }) {
   const cls = "h-7 w-7 text-[#f3e8ff]";
@@ -48,9 +56,10 @@ function ValueIcon({ icon }: { icon: ValueItem["icon"] }) {
   return <BookOpenCheck className={cls} />;
 }
 
-export function ProgramBenefits() {
+export function ProgramBenefits({ combinedCourse = false }: { combinedCourse?: boolean }) {
   const reduce = useReducedMotion();
   const [openIndex, setOpenIndex] = useState(0);
+  const items = getItems(combinedCourse);
 
   return (
     <section className="bg-[#FAFAFC] py-16 sm:py-20" aria-labelledby="program-benefits-heading">
@@ -60,8 +69,9 @@ export function ProgramBenefits() {
             Why Students Choose GeneZ
           </h2>
           <p className="mt-3 text-lg font-medium text-[#374151]">
-            Built to help life science graduates gain practical Clinical Data Management skills and become
-            industry-ready.
+            {combinedCourse
+              ? "Built for learners from pharmacy, life sciences, healthcare, and related backgrounds who want practical clinical research and clinical data management skills."
+              : "Built to help life science graduates gain practical Clinical Data Management skills and become industry-ready."}
           </p>
         </Reveal>
 

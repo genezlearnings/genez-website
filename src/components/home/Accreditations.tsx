@@ -1,144 +1,171 @@
 "use client";
 
-import Image from "next/image";
-import { motion } from "framer-motion";
+import { Building2 } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
+import { useLayoutEffect, useRef, useState } from "react";
 
-import { Reveal } from "@/components/ui";
+type RecognitionItem = {
+  name: string;
+  src?: string;
+  alt?: string;
+};
 
-const ACCREDITATION_LOGOS = [
+const RECOGNITION_ITEMS: RecognitionItem[] = [
   {
+    name: "StartupTN",
     src: "/accreditations/startuptn.png",
     alt: "StartupTN",
-    label: "Tamil Nadu Govt Initiative",
   },
   {
-    src: "/accreditations/dpiit.png",
-    alt: "DPIIT",
-    label: "Govt. of India Recognized",
+    name: "DPIIT Recognized",
+    src: "/dpiit_logo.png",
+    alt: "DPIIT / Startup India",
   },
   {
+    name: "ISO 9001:2015",
     src: "/accreditations/iso-logo-web.png",
-    alt: "ISO 9001",
-    label: "Quality Certified",
+    alt: "ISO 9001:2015",
   },
   {
+    name: "MSME Registered",
     src: "/accreditations/msme-logo-web.png",
     alt: "MSME",
-    label: "Registered Enterprise",
   },
   {
-    src: "/accreditations/reva-logo.png",
-    alt: "REVA University",
-    label: "Academic Partner",
+    name: "MCA Registered",
+    src: "/accreditations/mca-logo.svg",
+    alt: "Ministry of Corporate Affairs",
   },
-] as const;
+];
 
-const STATS = [
-  { number: "25+", label: "Students Trained" },
-  { number: "Govt Recognized", label: "Startup" },
-  { number: "Industry-Aligned", label: "Programs" },
-] as const;
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-    },
-  },
-};
-
-export function Accreditations() {
+function RecognitionItemView({
+  item,
+  decorative = false,
+}: {
+  item: RecognitionItem;
+  decorative?: boolean;
+}) {
   return (
-    <section
-      id="accreditations"
-      className="scroll-mt-20 bg-gradient-to-br from-[#faf9fc] via-white to-[#f8f7ff] py-[60px] md:py-[80px] lg:py-[100px]"
-      aria-labelledby="accreditations-heading"
-    >
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        {/* Header Section */}
-        <Reveal>
-          <div className="text-center">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-              viewport={{ once: true }}
-              className="inline-flex"
-            >
-              <span className="inline-flex rounded-full bg-gradient-to-r from-[rgba(74, 15, 94, 0.08)] to-[rgba(74, 15, 94, 0.12)] px-4 py-1.5 text-xs font-semibold text-[var(--primary)] shadow-sm">
-                Government Recognized Startup
-              </span>
-            </motion.div>
-            
-            <motion.h2
-              id="accreditations-heading"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              viewport={{ once: true }}
-              className="font-sans mx-auto mb-4 mt-4 max-w-[800px] text-balance text-[28px] font-semibold leading-[1.22] tracking-[-0.03em] text-[#111827] sm:text-[36px] md:text-[42px]"
-            >
-              Trusted & Recognized Across India
-            </motion.h2>
-            
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-              className="mx-auto max-w-[600px] text-[16px] leading-[1.6] text-[#6b7280] sm:text-[18px]"
-            >
-              Accredited by government bodies and academic institutions
-            </motion.p>
-          </div>
-        </Reveal>
-
-        {/* Logo Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="mt-16 grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5 lg:gap-8"
-        >
-          {ACCREDITATION_LOGOS.map((logo, index) => (
-            <motion.div
-              key={logo.alt}
-              variants={itemVariants}
-              transition={{ duration: 0.2 }}
-              className="group relative overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white p-4 sm:p-6 shadow-sm transition-all duration-300"
-              title="Click to verify accreditation"
-            >
-              <div className="relative h-16 sm:h-20 w-full transition-all duration-300">
-                <Image
-                  src={logo.src}
-                  alt={logo.alt}
-                  fill
-                  className="object-contain"
-                  sizes="(max-width: 768px) 100px, 120px"
-                />
-              </div>
-              <p className="mt-3 text-center text-[12px] font-medium text-[#6b7280] transition-colors duration-300 sm:text-[13px]">
-                {logo.label}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
+    <div className="accreditations-item" aria-hidden={decorative ? true : undefined}>
+      <div className="accreditations-item__mark">
+        {item.src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- marquee strip; native img stays inside a fixed box
+          <img
+            src={item.src}
+            alt={decorative ? "" : (item.alt ?? item.name)}
+            loading="eager"
+            decoding="async"
+            draggable={false}
+          />
+        ) : (
+          <span className="accreditations-item__icon" aria-hidden>
+            <Building2 className="h-[1.125rem] w-[1.125rem]" strokeWidth={1.6} />
+          </span>
+        )}
       </div>
-    </section>
+      <p className="accreditations-item__title">{item.name}</p>
+    </div>
   );
 }
 
+function RecognitionSequence({
+  repeats,
+  decorative = false,
+}: {
+  repeats: number;
+  decorative?: boolean;
+}) {
+  return (
+    <div className="accreditations-sequence" aria-hidden={decorative ? true : undefined}>
+      {Array.from({ length: repeats }, (_, copyIndex) =>
+        RECOGNITION_ITEMS.map((item) => (
+          <RecognitionItemView
+            key={`${copyIndex}-${item.name}`}
+            item={item}
+            decorative={decorative || copyIndex > 0}
+          />
+        )),
+      )}
+    </div>
+  );
+}
+
+export function Accreditations() {
+  const reduceMotion = useReducedMotion();
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  // Two identical sequences. Repeat the 5-logo set inside each one until that
+  // sequence is at least as wide as the marquee, otherwise the right side goes
+  // blank just before translateX(-50%) restarts.
+  const [repeats, setRepeats] = useState(2);
+  const sequenceSeconds = 35;
+
+  useLayoutEffect(() => {
+    const marquee = marqueeRef.current;
+    if (!marquee || reduceMotion) return;
+
+    const measure = () => {
+      const sequence = marquee.querySelector<HTMLElement>(".accreditations-sequence");
+      const item = sequence?.querySelector<HTMLElement>(".accreditations-item");
+      if (!sequence || !item) return;
+
+      const styles = getComputedStyle(sequence);
+      const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
+      const itemWidth = item.getBoundingClientRect().width;
+      const oneSet = RECOGNITION_ITEMS.length * (itemWidth + gap);
+      if (oneSet <= 0) return;
+
+      const needed = Math.max(1, Math.ceil((marquee.clientWidth + 1) / oneSet));
+      setRepeats((current) => (current === needed ? current : needed));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(marquee);
+    return () => observer.disconnect();
+  }, [reduceMotion]);
+
+  return (
+    <section
+      id="accreditations"
+      className="scroll-mt-20 mt-0 bg-[#f3eef7] py-16 lg:py-20"
+      aria-labelledby="accreditations-heading"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <span className="inline-flex rounded-full border border-[#4A0F5E]/20 bg-white px-4 py-1.5 text-xs font-semibold tracking-wide text-[#4A0F5E]">
+            OUR CREDENTIALS
+          </span>
+
+          <h2
+            id="accreditations-heading"
+            className="mx-auto mt-4 max-w-[800px] text-balance font-sans text-[28px] font-semibold leading-[1.22] tracking-[-0.03em] text-[#111827] sm:text-[36px] md:text-[42px]"
+          >
+            Trusted & Recognized Across India
+          </h2>
+        </div>
+      </div>
+
+      {reduceMotion ? (
+        <ul className="accreditations-static mx-auto w-full max-w-[1280px] list-none px-4 sm:px-6 lg:px-8">
+          {RECOGNITION_ITEMS.map((item) => (
+            <li key={item.name}>
+              <RecognitionItemView item={item} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="accreditations-marquee-wrap">
+          <div ref={marqueeRef} className="accreditations-marquee" aria-label="Recognition logos">
+            <div
+              className="accreditations-track"
+              style={{ animationDuration: `${repeats * sequenceSeconds}s` }}
+            >
+              <RecognitionSequence repeats={repeats} />
+              <RecognitionSequence repeats={repeats} decorative />
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

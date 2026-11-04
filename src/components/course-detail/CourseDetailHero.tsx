@@ -15,22 +15,13 @@ export function CourseDetailHero({ program }: CourseDetailHeroProps) {
       : undefined;
 
   const heroContent = {
-    cdm: {
-      subtitle: "Move into CDM interviews with employer-ready workflows, not slideshow theory.",
+    "genome-analyst": {
+      subtitle: "Next-Generation Sequencing & Genome Data Analysis",
       bullets: [
-        "Work on a simulated EDC system",
-        "Handle real clinical data queries",
-        "Learn industry workflows used in trials",
-        "Prepare for CDM interviews confidently",
-      ],
-    },
-    cr: {
-      subtitle: "Earn site-team credibility fast - GCP-aware habits monitors and data managers actually trust.",
-      bullets: [
-        "Understand site, sponsor, and CRO roles clearly",
-        "Manage patient visits and documentation workflows",
-        "Learn GCP basics used in real trials",
-        "Prepare for CRC-level interviews confidently",
+        "Understand Genomics and NGS Fundamentals",
+        "Perform Sequence Quality Assessment and Alignment",
+        "Explore Variant Identification and Annotation",
+        "Build Practical Bioinformatics Projects",
       ],
     },
     "medical-coding": {
@@ -53,10 +44,14 @@ export function CourseDetailHero({ program }: CourseDetailHeroProps) {
     },
   } as const;
 
-  const content = heroContent[program.id as keyof typeof heroContent] ?? {
-    subtitle: program.description,
-    bullets: program.learnings.slice(0, 4),
-  };
+  const preset = heroContent[program.id as keyof typeof heroContent];
+  const content =
+    program.id === "cdm"
+      ? { subtitle: program.description, bullets: program.learnings }
+      : preset ?? {
+          subtitle: program.description,
+          bullets: program.learnings.slice(0, 4),
+        };
 
   return (
     <CourseHero
@@ -73,6 +68,7 @@ export function CourseDetailHero({ program }: CourseDetailHeroProps) {
       formSlot={
         <EnrollmentForm
           courseName={program.title}
+          courseId={program.id}
           price={program.salePrice}
           originalPrice={program.listPrice}
           paymentLink={program.paymentLink}

@@ -3,11 +3,10 @@ import {
   Footer,
   Header,
   Hero,
-  HowItWorks,
+  GenezDifference,
   LogoMarquee,
   PlacementSupport,
   ProgramsPreview,
-  Testimonials,
   WhyGeneZ,
 } from "@/components/home";
 
@@ -19,12 +18,11 @@ export default function Home() {
         <Hero />
         <div className="home-page-body relative z-[2] bg-white">
         <ProgramsPreview />
-        <HowItWorks />
-        <PlacementSupport />
         <Accreditations />
+        <GenezDifference />
         <WhyGeneZ />
         <LogoMarquee />
-        <Testimonials />
+        <PlacementSupport />
         </div>
       </main>
       <Footer />

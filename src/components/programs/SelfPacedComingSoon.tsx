@@ -11,7 +11,7 @@ const BRAND_GLOW = "#7b2979";
 const ROADMAP = [
   "Clinical Data Management",
   "Medical Coding",
-  "SAS Programming",
+  "Applied Genomics & Bioinformatics",
   "Clinical Research",
 ] as const;
 
@@ -155,7 +155,7 @@ export function SelfPacedComingSoon() {
 
           <p className="mx-auto mt-5 max-w-xl text-pretty text-sm leading-relaxed text-white/68 sm:text-base sm:leading-7">
             We&apos;re building a premium recorded learning library for Clinical Data Management,
-            Medical Coding, SAS Programming, and Clinical Research. Designed for flexible learning
+            Medical Coding, Applied Genomics & Bioinformatics, and Clinical Research. Designed for flexible learning
             without fixed live schedules.
           </p>
 

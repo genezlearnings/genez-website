@@ -178,6 +178,302 @@ export function GrowthIllustration({
   );
 }
 
+type MarketPoint = {
+  year: string;
+  valueBn: number;
+  label: string;
+};
+
+type BioinformaticsMarketIllustrationProps = {
+  className?: string;
+  animated?: boolean;
+  metric?: GrowthMetric;
+  cagr?: string;
+  points?: MarketPoint[];
+};
+
+const DEFAULT_BIOINFO_POINTS: MarketPoint[] = [
+  { year: "2025", valueBn: 20.1, label: "USD 20.1B" },
+  { year: "2026", valueBn: 23.5, label: "USD 23.5B" },
+  { year: "2033", valueBn: 63.7, label: "USD 63.7B" },
+];
+
+/** Bioinformatics market-size line chart — only plots supplied published data points. */
+export function BioinformaticsMarketIllustration({
+  className,
+  animated = true,
+  metric = { value: "$63.7 Billion", caption: "Projected Market Size by 2033" },
+  cagr = "15.3%",
+  points = DEFAULT_BIOINFO_POINTS,
+}: BioinformaticsMarketIllustrationProps) {
+  const reduce = useReducedMotion();
+  const shouldAnimate = animated && !reduce;
+
+  const plot = { left: 52, right: 372, top: 58, bottom: 198 } as const;
+  const yMax = 70;
+  const years = points.map((p) => Number(p.year));
+  const yearMin = Math.min(...years);
+  const yearMax = Math.max(...years);
+  const yearSpan = Math.max(yearMax - yearMin, 1);
+
+  const coords = points.map((p) => {
+    const x =
+      plot.left + ((Number(p.year) - yearMin) / yearSpan) * (plot.right - plot.left);
+    const y = plot.bottom - (p.valueBn / yMax) * (plot.bottom - plot.top);
+    return { ...p, x, y };
+  });
+
+  const peak = coords[coords.length - 1];
+  const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x} ${c.y}`).join(" ");
+  const areaD = `${lineD} L ${peak.x} ${plot.bottom} L ${coords[0].x} ${plot.bottom} Z`;
+  const yTicks = [0, 20, 40, 60];
+
+  return (
+    <svg
+      viewBox="0 0 400 270"
+      className={className}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="Global bioinformatics market size from 2025 to 2033"
+    >
+      <defs>
+        <linearGradient id="bio-market-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity="0.42" />
+          <stop offset="100%" stopColor={BRAND} stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="bio-market-line" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={BRAND_MID} />
+          <stop offset="100%" stopColor={BRAND_LIGHT} />
+        </linearGradient>
+        <filter id="bio-market-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="bio-peak-glow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      {yTicks.map((tick) => {
+        const y = plot.bottom - (tick / yMax) * (plot.bottom - plot.top);
+        return (
+          <g key={tick}>
+            <line
+              x1={plot.left}
+              y1={y}
+              x2={plot.right}
+              y2={y}
+              stroke="rgba(255,255,255,0.08)"
+              strokeWidth="1"
+            />
+            <text
+              x={plot.left - 8}
+              y={y + 3}
+              textAnchor="end"
+              fill="rgba(255,255,255,0.45)"
+              fontSize="9"
+              fontFamily="system-ui, sans-serif"
+            >
+              {tick}
+            </text>
+          </g>
+        );
+      })}
+
+      <text
+        x={18}
+        y={128}
+        fill="rgba(255,255,255,0.4)"
+        fontSize="8"
+        fontFamily="system-ui, sans-serif"
+        letterSpacing="0.06em"
+        transform="rotate(-90 18 128)"
+      >
+        USD BILLION
+      </text>
+
+      <motion.path
+        d={areaD}
+        fill="url(#bio-market-area)"
+        initial={shouldAnimate ? { opacity: 0 } : false}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1, ease: "easeOut" }}
+      />
+
+      <motion.path
+        d={lineD}
+        stroke="url(#bio-market-line)"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+        filter="url(#bio-market-glow)"
+        initial={shouldAnimate ? { pathLength: 0, opacity: 0.6 } : false}
+        animate={{ pathLength: 1, opacity: 1 }}
+        transition={{ duration: 1.35, ease: [0.4, 0, 0.2, 1], delay: 0.12 }}
+      />
+
+      {coords.map((point, index) => {
+        const isPeak = index === coords.length - 1;
+        return (
+          <g key={point.year}>
+            <motion.circle
+              cx={point.x}
+              cy={point.y}
+              r={isPeak ? 8 : 5.5}
+              fill={isPeak ? BRAND_LIGHT : "#ffffff"}
+              stroke={BRAND_LIGHT}
+              strokeWidth={isPeak ? 0 : 2}
+              filter={isPeak ? "url(#bio-peak-glow)" : undefined}
+              initial={shouldAnimate ? { scale: 0, opacity: 0 } : false}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.35, delay: 0.85 + index * 0.12 }}
+            />
+            {isPeak ? (
+              <motion.circle
+                cx={point.x}
+                cy={point.y}
+                r="15"
+                stroke={BRAND_LIGHT}
+                strokeOpacity="0.4"
+                strokeWidth="2"
+                fill="none"
+                initial={shouldAnimate ? { scale: 0.6, opacity: 0 } : false}
+                animate={{ scale: [1, 1.18, 1], opacity: [0.4, 0.15, 0.4] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+              />
+            ) : null}
+            <motion.text
+              x={point.x}
+              y={point.y - (isPeak ? 16 : 12)}
+              textAnchor="middle"
+              fill={isPeak ? "#ffffff" : "rgba(255,255,255,0.85)"}
+              fontSize={isPeak ? "11" : "9.5"}
+              fontFamily="system-ui, sans-serif"
+              fontWeight={isPeak ? "700" : "600"}
+              initial={shouldAnimate ? { opacity: 0, y: 4 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 1 + index * 0.1 }}
+            >
+              {point.label}
+            </motion.text>
+            <line
+              x1={point.x}
+              y1={plot.bottom}
+              x2={point.x}
+              y2={plot.bottom + 8}
+              stroke="rgba(255,255,255,0.25)"
+              strokeWidth="1.5"
+            />
+            <text
+              x={point.x}
+              y={plot.bottom + 22}
+              textAnchor="middle"
+              fill="rgba(255,255,255,0.55)"
+              fontSize="11"
+              fontFamily="system-ui, sans-serif"
+              fontWeight="500"
+            >
+              {point.year}
+            </text>
+          </g>
+        );
+      })}
+
+      <text
+        x={(plot.left + plot.right) / 2}
+        y={248}
+        textAnchor="middle"
+        fill="rgba(255,255,255,0.4)"
+        fontSize="9"
+        fontFamily="system-ui, sans-serif"
+        letterSpacing="0.08em"
+      >
+        YEAR
+      </text>
+
+      <motion.g
+        initial={shouldAnimate ? { opacity: 0, y: 4 } : false}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, delay: 1.15 }}
+      >
+        <text
+          x={plot.right}
+          y="22"
+          textAnchor="end"
+          fill="#ffffff"
+          fontSize="22"
+          fontFamily="system-ui, sans-serif"
+          fontWeight="700"
+          letterSpacing="-0.03em"
+        >
+          {metric.value}
+        </text>
+        <text
+          x={plot.right}
+          y="38"
+          textAnchor="end"
+          fill="rgba(255,255,255,0.55)"
+          fontSize="8"
+          fontFamily="system-ui, sans-serif"
+          fontWeight="500"
+          letterSpacing="0.04em"
+        >
+          {metric.caption}
+        </text>
+      </motion.g>
+
+      <motion.g
+        initial={shouldAnimate ? { opacity: 0, scale: 0.9 } : false}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.4, delay: 1.25 }}
+      >
+        <rect
+          x={plot.left}
+          y="14"
+          width="78"
+          height="34"
+          rx="8"
+          fill="rgba(192,132,252,0.14)"
+          stroke="rgba(192,132,252,0.35)"
+          strokeWidth="1"
+        />
+        <text
+          x={plot.left + 39}
+          y="28"
+          textAnchor="middle"
+          fill="#c084fc"
+          fontSize="8"
+          fontFamily="system-ui, sans-serif"
+          fontWeight="600"
+          letterSpacing="0.1em"
+        >
+          CAGR
+        </text>
+        <text
+          x={plot.left + 39}
+          y="42"
+          textAnchor="middle"
+          fill="#ffffff"
+          fontSize="14"
+          fontFamily="system-ui, sans-serif"
+          fontWeight="700"
+        >
+          {cagr}
+        </text>
+      </motion.g>
+    </svg>
+  );
+}
+
 /** Skills development illustration for light cards */
 export function SkillsGainIllustration({ className }: { className?: string }) {
   return (

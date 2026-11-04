@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 type CareerOutcomesProps = {
   outcomes?: CareerOutcome[];
+  summary?: string;
 };
 
 type Opportunity = {
@@ -101,7 +102,8 @@ export function CareerOutcomes(props: CareerOutcomesProps) {
             Career Opportunities After Completion
           </h2>
           <p className="mt-3 text-lg font-medium text-[#4b5563]">
-            Explore potential roles you can pursue after completing the Clinical Data Management program.
+            {props.summary ??
+              "Explore potential roles you can pursue after completing the Clinical Data Management program."}
           </p>
         </Reveal>
 

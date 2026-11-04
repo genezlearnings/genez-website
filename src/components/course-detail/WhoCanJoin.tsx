@@ -52,7 +52,7 @@ function EligibilityIcon({ icon }: { icon: EligibilityItem["icon"] }) {
   }
 }
 
-export function WhoCanJoin() {
+export function WhoCanJoin({ intro, note }: { intro?: string; note?: string }) {
   const reduce = useReducedMotion();
   const [openIndex, setOpenIndex] = useState(0);
 
@@ -64,9 +64,10 @@ export function WhoCanJoin() {
             Eligibility &amp; Ideal Candidates
           </h2>
           <p className="mt-3 text-lg text-[#374151]">
-            Designed for students, freshers, graduates, and professionals from life science, healthcare, and
-            data-driven backgrounds.
+            {intro ??
+              "Designed for students, freshers, graduates, and professionals from life science, healthcare, and data-driven backgrounds."}
           </p>
+          {note ? <p className="mt-3 text-sm leading-6 text-[#6b7280]">{note}</p> : null}
         </Reveal>
 
         <div className="mx-auto mt-12 max-w-5xl space-y-4">

@@ -16,10 +16,9 @@ import {
 } from "@/lib/site";
 
 const PROGRAM_MAP: Record<string, string> = {
-  cdm: "Clinical Data Management",
-  cr: "Clinical Research",
+  cdm: "Clinical Research & Clinical Data Management",
+  ga: "Applied Genomics & Bioinformatics",
   mc: "Medical Coding",
-  sas: "SAS for Clinical Research",
 };
 
 const PROGRAM_OPTIONS = Object.entries(PROGRAM_MAP).map(([value, label]) => ({
@@ -29,7 +28,13 @@ const PROGRAM_OPTIONS = Object.entries(PROGRAM_MAP).map(([value, label]) => ({
 
 const PROFILE_OPTIONS = ["Student", "Graduate", "Working Professional", "Career Switcher"] as const;
 const EXPERIENCE_OPTIONS = ["Just exploring", "Beginner", "Some exposure", "Ready to enroll"] as const;
-const LANGUAGE_OPTIONS = ["English", "Tamil", "English + Tamil"] as const;
+const LANGUAGE_OPTIONS = [
+  { value: "Tamil", label: "Tamil" },
+  { value: "Telugu", label: "Telugu" },
+  { value: "Kannada", label: "Kannada" },
+  { value: "Malayalam", label: "Malayalam" },
+  { value: "Hindi", label: "Hindi" },
+] as const;
 
 type ChipGroupProps<T extends string> = {
   groupId: string;
@@ -37,9 +42,18 @@ type ChipGroupProps<T extends string> = {
   options: readonly T[];
   value: T;
   onSelect: (value: T) => void;
+  /** Desktop grid column count for this option group. */
+  columns: 3 | 4;
 };
 
-function ChipGroup<T extends string>({ groupId, label, options, value, onSelect }: ChipGroupProps<T>) {
+function ChipGroup<T extends string>({
+  groupId,
+  label,
+  options,
+  value,
+  onSelect,
+  columns,
+}: ChipGroupProps<T>) {
   return (
     <fieldset className="contact-form-fieldset" data-chip-group={groupId}>
       <legend className="contact-form-label" id={`${groupId}-legend`}>
@@ -47,6 +61,7 @@ function ChipGroup<T extends string>({ groupId, label, options, value, onSelect 
       </legend>
       <div
         className="contact-form-chips"
+        data-columns={columns}
         role="radiogroup"
         aria-labelledby={`${groupId}-legend`}
       >
@@ -82,7 +97,7 @@ export default function ContactForm() {
   const [email, setEmail] = useState("");
   const [profile, setProfile] = useState<(typeof PROFILE_OPTIONS)[number]>("Student");
   const [experience, setExperience] = useState<(typeof EXPERIENCE_OPTIONS)[number]>("Just exploring");
-  const [language, setLanguage] = useState<(typeof LANGUAGE_OPTIONS)[number]>("English + Tamil");
+  const [language, setLanguage] = useState("");
   const [program, setProgram] = useState(initialProgram);
   const [goals, setGoals] = useState("");
   const [error, setError] = useState("");
@@ -281,6 +296,7 @@ ${goals || "N/A"}
               options={PROFILE_OPTIONS}
               value={profile}
               onSelect={setProfile}
+              columns={4}
             />
             <ChipGroup
               groupId="contact-experience"
@@ -288,13 +304,17 @@ ${goals || "N/A"}
               options={EXPERIENCE_OPTIONS}
               value={experience}
               onSelect={setExperience}
+              columns={4}
             />
-            <ChipGroup
-              groupId="contact-language"
-              label="Preferred support language"
-              options={LANGUAGE_OPTIONS}
+
+            <CustomSelect
+              id="contact-language"
+              label="Preferred Support Language"
               value={language}
-              onSelect={setLanguage}
+              onChange={setLanguage}
+              options={LANGUAGE_OPTIONS}
+              placeholder="Select your preferred language"
+              className="contact-form-field"
             />
 
             <CustomSelect

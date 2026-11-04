@@ -4,8 +4,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
-import { useHeroCursorSpotlight } from "@/hooks/useHeroCursorSpotlight";
-
 const EASE_OUT: [number, number, number, number] = [0, 0, 0.2, 1];
 const EASE_PREMIUM: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -42,30 +40,19 @@ const wordReveal = (index: number, reduce: boolean) =>
 
 export function Hero() {
   const reduce = useReducedMotion() === true;
-  const heroRef = useHeroCursorSpotlight(reduce);
 
   return (
-    <section ref={heroRef} className="hero-premium" aria-label="GeneZ hero">
+    <section className="hero-premium" aria-label="GeneZ hero">
       <div className="hero-premium__backdrop" aria-hidden>
-        <video
-          className="hero-premium__video"
-          src="/home-video.mp4"
-          preload="metadata"
-          autoPlay
-          muted
-          loop
-          playsInline
+        <img
+          className="hero-premium__media"
+          src="/genez_header.png"
+          alt=""
         />
-        <div className="hero-video-mask" />
-        <div className="hero-ambient-focal" />
-        <div className="hero-composition-reveal" />
-        <div className="hero-cursor-vignette" />
-        <div className="hero-cursor-ambient" />
       </div>
 
       <div className="hero-premium__content">
         <div className="hero-shell">
-          <div className="hero-readability-scrim" aria-hidden />
           <div className="hero-content">
             <motion.div
               className="hero-content__eyebrow"
@@ -85,7 +72,7 @@ export function Hero() {
                     transition: { delay: 0.3, duration: 0.8, ease: EASE_OUT },
                   })}
                 />
-                <span className="hero-eyebrow font-sans font-semibold uppercase text-white/65">
+                <span className="hero-eyebrow font-sans font-semibold uppercase">
                   For life science careers
                 </span>
                 <motion.span
@@ -100,8 +87,8 @@ export function Hero() {
               </div>
             </motion.div>
 
-            <h1 className="hero-title font-sans font-extrabold text-white">
-              <span className="hero-headline hero-headline-readable">
+            <h1 className="hero-title font-sans font-extrabold">
+              <span className="hero-headline">
                 {HEADLINE_WORDS.map((word, index) => (
                   <motion.span
                     key={word.text}
@@ -119,14 +106,18 @@ export function Hero() {
             </h1>
 
             <motion.p
-              className="hero-subcopy hero-content__lede font-sans font-normal text-white/80"
+              className="hero-subcopy hero-content__lede font-sans font-normal"
               {...block(reduce, {
                 initial: { opacity: 0, y: 10 },
                 animate: { opacity: 1, y: 0 },
                 transition: { delay: 0.9, duration: 0.8, ease: EASE_OUT },
               })}
             >
-              Mentor-led biotech training for future-ready professionals.
+              <span className="hero-subcopy-phrases">
+                <span>Your Degree.</span>
+                <span>Your Skills.</span>
+                <span className="hero-subcopy-phrases__accent">Your Next Career Move.</span>
+              </span>
             </motion.p>
 
             <motion.div

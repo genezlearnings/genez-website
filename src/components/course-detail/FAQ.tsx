@@ -15,8 +15,19 @@ const faqs = [
   { question: "Who can join this program?", answer: "Students, freshers, and career switchers from healthcare and life science backgrounds can join." },
 ];
 
-export function FAQ() {
+export function FAQ({
+  durationAnswer,
+  audienceAnswer,
+}: {
+  durationAnswer?: string;
+  audienceAnswer?: string;
+} = {}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const items = faqs.map((faq) => {
+    if (durationAnswer && faq.question === "What is the duration?") return { ...faq, answer: durationAnswer };
+    if (audienceAnswer && faq.question === "Who can join this program?") return { ...faq, answer: audienceAnswer };
+    return faq;
+  });
 
   return (
     <section className="section-surface py-16 sm:py-20" aria-labelledby="faq-heading">
@@ -28,7 +39,7 @@ export function FAQ() {
         </Reveal>
 
         <div className="mt-10 space-y-3">
-          {faqs.map((faq, index) => {
+          {items.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
               <Reveal key={faq.question} delay={index * 0.03}>

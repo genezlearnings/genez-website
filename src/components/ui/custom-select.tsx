@@ -21,6 +21,8 @@ type CustomSelectProps = {
   value: string;
   onChange: (value: string) => void;
   options: readonly SelectOption[];
+  /** Shown when `value` is empty (no selection). */
+  placeholder?: string;
   disabled?: boolean;
   className?: string;
 };
@@ -31,6 +33,7 @@ export function CustomSelect({
   value,
   onChange,
   options,
+  placeholder,
   disabled = false,
   className = "",
 }: CustomSelectProps) {
@@ -47,7 +50,9 @@ export function CustomSelect({
   const [highlightedIndex, setHighlightedIndex] = useState(0);
 
   const selectedIndex = options.findIndex((option) => option.value === value);
-  const selectedOption = options[selectedIndex >= 0 ? selectedIndex : 0];
+  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+  const displayLabel = selectedOption?.label ?? placeholder ?? options[0]?.label ?? "";
+  const showingPlaceholder = !selectedOption && Boolean(placeholder);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -78,15 +83,15 @@ export function CustomSelect({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
-  }, [open, selectedIndex]);
-
-  useEffect(() => {
     if (!open || !listRef.current) return;
     const item = listRef.current.children[highlightedIndex] as HTMLElement | undefined;
     item?.scrollIntoView({ block: "nearest" });
   }, [highlightedIndex, open]);
+
+  const openMenu = useCallback(() => {
+    setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
+    setOpen(true);
+  }, [selectedIndex]);
 
   const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -95,8 +100,7 @@ export function CustomSelect({
       case "ArrowDown":
         event.preventDefault();
         if (!open) {
-          setOpen(true);
-          setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
+          openMenu();
         } else {
           setHighlightedIndex((index) => Math.min(index + 1, options.length - 1));
         }
@@ -104,8 +108,7 @@ export function CustomSelect({
       case "ArrowUp":
         event.preventDefault();
         if (!open) {
-          setOpen(true);
-          setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
+          openMenu();
         } else {
           setHighlightedIndex((index) => Math.max(index - 1, 0));
         }
@@ -116,7 +119,7 @@ export function CustomSelect({
         if (open) {
           selectIndex(highlightedIndex);
         } else {
-          setOpen(true);
+          openMenu();
         }
         break;
       case "Escape":
@@ -161,10 +164,21 @@ export function CustomSelect({
         aria-labelledby={labelId}
         aria-controls={open ? listboxId : undefined}
         className="custom-select-trigger"
-        onClick={() => !disabled && setOpen((isOpen) => !isOpen)}
+        onClick={() => {
+          if (disabled) return;
+          if (open) {
+            setOpen(false);
+          } else {
+            openMenu();
+          }
+        }}
         onKeyDown={handleTriggerKeyDown}
       >
-        <span className="custom-select-value">{selectedOption?.label}</span>
+        <span
+          className={`custom-select-value${showingPlaceholder ? " custom-select-value--placeholder" : ""}`}
+        >
+          {displayLabel}
+        </span>
         <ChevronDown
           className={`custom-select-chevron ${open ? "custom-select-chevron--open" : ""}`}
           aria-hidden

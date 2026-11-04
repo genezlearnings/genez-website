@@ -46,8 +46,11 @@ export function HowItWorks() {
   }, [reduce]);
 
   return (
-    <section className="py-24 sm:py-28" style={{ background: "#f3f4f6" }}>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section
+      className="flex min-h-[100svh] min-h-[100dvh] flex-col justify-center py-16 sm:py-20 lg:py-24"
+      style={{ background: "#f3f4f6" }}
+    >
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center">
           <SectionHeading
             eyebrow="How it works"
@@ -56,7 +59,7 @@ export function HowItWorks() {
           />
         </Reveal>
 
-        <div className="relative mt-14">
+        <div className="relative mt-12 sm:mt-14 lg:mt-16">
           <div className="timeline-wrapper steps-wrapper">
             <motion.div
               className="timeline-line pointer-events-none hidden lg:block"
@@ -82,7 +85,7 @@ export function HowItWorks() {
                         .join(" ")}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <div className="icon-container flex h-11 w-11 items-center justify-center rounded-xl bg-[rgba(74, 15, 94, 0.08)] text-[var(--primary)]">
+                        <div className="icon-container flex h-11 w-11 items-center justify-center rounded-xl bg-[rgba(74,15,94,0.08)] text-[var(--primary)]">
                           <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
                         </div>
                         <span className="step-number rounded-full border border-[rgba(0,0,0,0.06)] bg-[#f8f7fb] px-2.5 py-1 text-[11px] font-semibold tabular-nums tracking-[0.14em] text-[#6b7280]">

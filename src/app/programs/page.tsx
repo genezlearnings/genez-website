@@ -3,13 +3,12 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/home/Footer";
 import { Header } from "@/components/home/Header";
 import { ProgramsExplorer } from "@/components/programs";
-import { SectionHeading } from "@/components/ui";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `Programs | ${SITE_NAME}`,
   description:
-    "Four live programs-CDM, CRC, medical coding, and SAS for clinical trials. Outcome-first syllabi, transparent pricing, enroll via WhatsApp.",
+    "Explore mentor-led programs in Clinical Research & CDM, Medical Coding and Bioinformatics.",
 };
 
 export default function ProgramsPage() {
@@ -18,20 +17,18 @@ export default function ProgramsPage() {
       <Header />
       <main className="section-surface-warm min-h-screen flex-1 pb-16 pt-10 sm:pb-20 sm:pt-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <SectionHeading
-              as="h1"
-              eyebrow={SITE_NAME.toUpperCase()}
-              title={
-                <>
-                  Start Your Career in{" "}
-                  <span className="text-[var(--primary)]">Clinical Research</span>
-                </>
-              }
-              description="Pick a career path or stack a skill module. Every program includes live instruction, practical work, and direct enrollment support on WhatsApp."
-            />
-          </div>
-          <div className="mt-10">
+          <header className="mx-auto flex max-w-[650px] flex-col items-center text-center">
+            <p className="font-sans type-eyebrow mb-2 text-[#4A0F5E]">GENEZ LEARNINGS</p>
+            <h1 className="font-sans max-w-[700px] text-balance text-[24px] font-extrabold leading-[1.22] tracking-[-0.03em] text-[#4A0F5E] sm:text-[32px]">
+              Build Skills. Advance Your Career.
+            </h1>
+            <p className="mt-2.5 max-w-[650px] text-pretty text-[16px] font-normal leading-relaxed text-[#6b7280] sm:text-[17px]">
+              Explore mentor-led programs in Clinical Research &amp; CDM, Medical Coding and
+              Bioinformatics.
+            </p>
+          </header>
+
+          <div className="mt-7 sm:mt-8">
             <ProgramsExplorer />
           </div>
         </div>
@@ -40,4 +37,3 @@ export default function ProgramsPage() {
     </>
   );
 }
-

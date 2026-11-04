@@ -14,7 +14,7 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: `${SITE_NAME} | Clinical Research & Life Science Careers`,
   description:
-    "Career-focused training in Clinical Data Management, Medical Coding, SAS, and Clinical Research. Learn from industry mentors through live sessions, projects, internships, and career guidance..",
+    "Career-focused training in Clinical Data Management, Medical Coding, Applied Genomics & Bioinformatics, and Clinical Research. Learn from industry mentors through live sessions, projects, internships, and career guidance.",
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",

@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Clock3, Mail, MapPin, MessageCircle, PhoneCall, Sparkles } from "lucide-react";
 
 import { ContactForm } from "@/components/contact";
@@ -73,25 +74,32 @@ export default function ContactPage() {
   return (
     <>
       <Header />
-      <main className="contact-page overflow-hidden">
-        <section className="contact-hero relative isolate text-white">
-          <div className="relative mx-auto grid max-w-6xl items-start gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-10 lg:px-8 lg:py-14">
-            <div className="flex flex-col justify-center lg:pr-4">
-              <span className="inline-flex w-fit items-center rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80 backdrop-blur">
-                Contact GeneZ
-              </span>
+      <main className="contact-page overflow-x-hidden">
+        {/*
+          Mobile DOM order: intro → benefits → image → form → info cards
+          Desktop: hero (copy | image) then panel (form | info cards)
+          Spacing/typography aligned with homepage .hero-shell / .hero-title
+        */}
+        <section className="contact-hero" aria-label="Contact hero">
+          <div className="contact-hero-shell">
+            <div className="contact-hero-intro">
+              <div className="contact-hero-eyebrow-wrap">
+                <span className="contact-hero-eyebrow font-sans font-semibold uppercase">
+                  Contact GeneZ
+                </span>
+              </div>
 
-              <h1 className="mt-5 max-w-xl text-balance font-sans text-[clamp(32px,5vw,56px)] font-medium leading-[1.04] tracking-[-0.04em] text-white">
+              <h1 className="contact-hero-title font-sans font-extrabold">
                 Career guidance
                 <br />
                 made simple.
               </h1>
 
-              <p className="mt-4 max-w-lg text-pretty text-[15px] leading-7 text-white/72 sm:text-base">
-                Get clarity on CDM, SAS, Medical Coding, and more.
+              <p className="contact-hero-lede font-sans font-normal">
+                Get clarity on CDM, Medical Coding, Applied Genomics &amp; Bioinformatics, and more.
               </p>
 
-              <ul className="contact-hero-feature-list mt-6 grid gap-2 sm:max-w-lg">
+              <ul className="contact-hero-feature-list">
                 {trustPoints.map((point) => (
                   <li key={point} className="contact-hero-feature-pill">
                     <span className="contact-hero-feature-pill__dot" aria-hidden />
@@ -99,21 +107,26 @@ export default function ContactPage() {
                   </li>
                 ))}
               </ul>
-
-              <div className="contact-hero-info-grid mt-7 grid gap-3 sm:grid-cols-3">
-                {details.map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="contact-hero-info-card">
-                    <div className="contact-hero-info-card__icon" aria-hidden>
-                      <Icon className="contact-hero-info-card__icon-svg" strokeWidth={1.75} />
-                    </div>
-                    <p className="contact-hero-info-card__label">{label}</p>
-                    <p className="contact-hero-info-card__value">{value}</p>
-                  </div>
-                ))}
-              </div>
             </div>
 
-            <div className="flex w-full justify-center lg:justify-end">
+            <div className="contact-hero-media">
+              <div className="contact-hero-media__frame">
+                <Image
+                  src="/contaact_header.png"
+                  alt="GeneZ Learnings career guidance and advisory support"
+                  fill
+                  priority
+                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 56vw, 640px"
+                  className="contact-hero-media__image"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="contact-panel" aria-label="Talk to an advisor">
+          <div className="contact-panel-shell">
+            <div className="contact-panel-form">
               <Suspense
                 fallback={
                   <div className="contact-form-card contact-form-card--loading">Loading contact form…</div>
@@ -122,6 +135,20 @@ export default function ContactPage() {
                 <ContactForm />
               </Suspense>
             </div>
+
+            <aside className="contact-panel-info" aria-label="Contact details">
+              {details.map(({ icon: Icon, label, value }) => (
+                <div key={label} className="contact-info-card">
+                  <div className="contact-info-card__icon" aria-hidden>
+                    <Icon className="contact-info-card__icon-svg" strokeWidth={1.75} />
+                  </div>
+                  <div className="contact-info-card__copy">
+                    <p className="contact-info-card__label">{label}</p>
+                    <p className="contact-info-card__value">{value}</p>
+                  </div>
+                </div>
+              ))}
+            </aside>
           </div>
         </section>
 
@@ -172,4 +199,3 @@ export default function ContactPage() {
     </>
   );
 }
-

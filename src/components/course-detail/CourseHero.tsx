@@ -31,7 +31,9 @@ export function CourseHero({
   void price;
   void originalPrice;
 
-  const showPricingDetails = courseName === "Clinical Data Management";
+  const showPricingDetails =
+    courseName === "Clinical Data Management" ||
+    courseName === "Clinical Research & Clinical Data Management";
   const trustIndicators = ["Beginner Friendly", "Live Training"];
   const postEnrollmentItems = [
     "Instant confirmation",

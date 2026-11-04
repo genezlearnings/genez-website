@@ -11,6 +11,7 @@ import "swiper/css/pagination";
 
 type CourseTestimonialsSectionProps = {
   testimonials: ProgramTestimonial[];
+  programTitle?: string;
 };
 
 type TestimonialItem = {
@@ -71,9 +72,10 @@ function Stars({ n }: { n: number }) {
   );
 }
 
-export function CourseTestimonialsSection({ testimonials }: CourseTestimonialsSectionProps) {
+export function CourseTestimonialsSection({ testimonials, programTitle }: CourseTestimonialsSectionProps) {
   const normalized: TestimonialItem[] = (testimonials ?? []).map((t) => ({ ...t, stars: 5 }));
-  const list = normalized.length >= 4 ? normalized : fallbackTestimonials;
+  const source = normalized.length >= 4 ? normalized : fallbackTestimonials;
+  const list = programTitle ? source.filter((item) => !/15 weeks/i.test(item.quote)) : source;
 
   return (
     <section className="section-surface py-12 sm:py-14" aria-labelledby="course-reviews-heading">
@@ -83,7 +85,9 @@ export function CourseTestimonialsSection({ testimonials }: CourseTestimonialsSe
             What Our Learners Say
           </h2>
           <p className="mt-3 text-base text-[#6b7280] sm:text-lg">
-            Hear from students and professionals who completed the Clinical Data Management program.
+            {programTitle
+              ? `Hear from students and professionals who trained with GeneZ in ${programTitle}.`
+              : "Hear from students and professionals who completed the Clinical Data Management program."}
           </p>
         </Reveal>
 

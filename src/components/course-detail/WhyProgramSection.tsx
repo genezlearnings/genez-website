@@ -5,7 +5,11 @@ import { Reveal } from "@/components/ui";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 
-import { GrowthIllustration, SkillsGainIllustration } from "./why-program-illustrations";
+import {
+  BioinformaticsMarketIllustration,
+  GrowthIllustration,
+  SkillsGainIllustration,
+} from "./why-program-illustrations";
 
 const BRAND = "#7b2979";
 
@@ -26,6 +30,7 @@ function FeaturedCard({ card }: { card: WhyProgramContent["feature"] }) {
     once: false,
     margin: "0px 0px -8% 0px",
   });
+  const isMarketChart = card.visual === "bioinformatics-market";
 
   return (
     <article className={`${darkCardClass} flex h-full min-h-[440px] flex-col sm:min-h-[520px]`}>
@@ -40,18 +45,32 @@ function FeaturedCard({ card }: { card: WhyProgramContent["feature"] }) {
           {card.chartLabel}
         </p>
         <div ref={chartWrapRef} className="mt-1 flex min-h-[280px] flex-1 items-center sm:min-h-[320px]">
-          <GrowthIllustration
-            key={isChartInView ? "graph-in-view" : "graph-out-of-view"}
-            className="h-full w-full"
-            animated={isChartInView}
-            metric={card.metric}
-          />
+          {isMarketChart ? (
+            <BioinformaticsMarketIllustration
+              key={isChartInView ? "market-in-view" : "market-out-of-view"}
+              className="h-full w-full"
+              animated={isChartInView}
+              metric={card.metric}
+              cagr={card.cagr}
+              points={card.points}
+            />
+          ) : (
+            <GrowthIllustration
+              key={isChartInView ? "graph-in-view" : "graph-out-of-view"}
+              className="h-full w-full"
+              animated={isChartInView}
+              metric={card.metric}
+            />
+          )}
         </div>
       </div>
 
       <div className="relative border-t border-white/10 px-5 py-4 sm:px-7 sm:py-5">
         <h3 className="text-base font-semibold tracking-[-0.02em] text-white sm:text-lg">{card.title}</h3>
         <p className="mt-1 text-xs text-white/55 sm:text-[13px]">{card.description}</p>
+        {card.source ? (
+          <p className="mt-2.5 text-[10px] leading-relaxed text-white/40 sm:text-[11px]">{card.source}</p>
+        ) : null}
       </div>
     </article>
   );

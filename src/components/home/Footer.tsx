@@ -12,10 +12,9 @@ import {
 } from "@/lib/site";
 
 const programLinks = [
-  { href: "/programs/cdm-job-ready", label: "Clinical Data Management", external: false },
-  { href: "/programs/crc-starter", label: "Clinical Research Coordinator", external: false },
-  { href: "/programs/medical-coding-pro", label: "Medical Coding", external: false },
-  { href: "/programs/sas-clinical-trials", label: "SAS Programming", external: false },
+  { href: "/programs/cdm", label: "Clinical Data Management", external: false },
+  { href: "/programs/medical-coding", label: "Medical Coding", external: false },
+  { href: "/programs/genome-analyst", label: "Applied Genomics & Bioinformatics", external: false },
 ] as const;
 
 const companyLinks = [

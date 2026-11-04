@@ -15,6 +15,8 @@ type EnrollmentFormProps = {
   price: number;
   originalPrice: number;
   courseName: string;
+  /** Stable course slug stored with the submission (e.g. genome-analyst). */
+  courseId?: string;
   paymentLink?: string;
 };
 
@@ -72,6 +74,7 @@ const categoryOptions: Category[] = [
 
 function buildRegistrationMessage(
   courseName: string,
+  price: number,
   fields: {
     name: string;
     phone: string;
@@ -83,6 +86,7 @@ function buildRegistrationMessage(
 ) {
   return [
     `Hi, I'd like to enroll in ${courseName}.`,
+    `Course fee: ${formatInr(price)}.`,
     "",
     `Full Name: ${fields.name}`,
     `Phone Number: ${fields.phone}`,
@@ -110,10 +114,17 @@ function getYearValidationMessage(category: string, yearOfPassing: string, curre
   return "";
 }
 
-export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }: EnrollmentFormProps) {
+export function EnrollmentForm({
+  price,
+  originalPrice,
+  courseName,
+  courseId,
+  paymentLink,
+}: EnrollmentFormProps) {
   const reduce = useReducedMotion();
   const currentYear = new Date().getFullYear();
   const years = useMemo(() => Array.from({ length: 13 }, (_, index) => String(currentYear - 6 + index)), [currentYear]);
+  const primaryCtaLabel = courseId === "genome-analyst" ? "Register Now" : "Enroll Now";
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -172,6 +183,7 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
             qualification,
             yearOfPassing,
             course: courseName,
+            courseId: courseId ?? courseName,
           }),
         });
 
@@ -193,7 +205,7 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
   }
 
   const whatsappHref = whatsappInquiry(
-    buildRegistrationMessage(courseName, {
+    buildRegistrationMessage(courseName, price, {
       name: name.trim() || "Not provided",
       phone: phone.trim() || "Not provided",
       email: email.trim() || "Not provided",
@@ -212,7 +224,9 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
           <span className="text-base text-[#98a2b3] line-through">{formatInr(originalPrice)}</span>
         )}
       </div>
-      <p className="mt-1 text-sm font-medium text-[var(--primary)]">Launch Cohort Pricing</p>
+      <p className="mt-1 text-sm font-medium text-[var(--primary)]">
+        {originalPrice > price ? "Launch Cohort Pricing" : "Course fee"}
+      </p>
 
       <AnimatePresence mode="wait">
         {submitted ? (
@@ -392,7 +406,7 @@ export function EnrollmentForm({ price, originalPrice, courseName, paymentLink }
                 ? usesFormspree
                   ? "Submitting..."
                   : "Opening payment..."
-                : `Enroll Now - ${formatInr(price)}`}
+                : `${primaryCtaLabel} - ${formatInr(price)}`}
               {!isSubmitting ? <ArrowRight className="h-4 w-4" /> : null}
             </button>
 

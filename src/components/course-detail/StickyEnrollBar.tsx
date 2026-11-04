@@ -12,6 +12,7 @@ type StickyEnrollBarProps = {
   listPrice: number;
   paymentHref?: string;
   paymentLabel?: string;
+  ctaLabel?: string;
 };
 
 export function StickyEnrollBar({
@@ -20,22 +21,26 @@ export function StickyEnrollBar({
   listPrice,
   paymentHref,
   paymentLabel,
+  ctaLabel = "Enroll Now",
 }: StickyEnrollBarProps) {
   const [visible, setVisible] = useState(false);
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    const trigger = document.getElementById("sticky-footer-trigger");
-    if (!trigger) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const shouldShow = entry.isIntersecting || entry.boundingClientRect.top < 0;
-        setVisible(shouldShow);
-      },
-      { root: null, threshold: 0 },
-    );
-    observer.observe(trigger);
-    return () => observer.disconnect();
+    const update = () => {
+      const trigger = document.getElementById("sticky-footer-trigger");
+      if (!trigger) return;
+      const top = trigger.getBoundingClientRect().top;
+      setVisible(top <= window.innerHeight);
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   const discount = listPrice > salePrice ? Math.round((1 - salePrice / listPrice) * 100) : 0;
@@ -100,7 +105,7 @@ export function StickyEnrollBar({
                 <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
                   <path d="M4 10h9.17l-2.58 2.59L12 14l5-5-5-5-1.41 1.41L13.17 8H4v2z" />
                 </svg>
-                Enroll now
+                {ctaLabel}
               </motion.button>
             </div>
           </div>

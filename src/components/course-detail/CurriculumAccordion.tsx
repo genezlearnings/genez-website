@@ -17,6 +17,10 @@ type CurriculumAccordionProps = {
   modules: CurriculumModule[];
   /** e.g. "15 weeks" — shown in section subtitle when provided. */
   durationLabel?: string;
+  /** Optional section heading override. */
+  heading?: string;
+  /** Optional section subtitle override. */
+  subtitle?: string;
 };
 
 function normalizeModules(modules: CurriculumModule[]) {
@@ -28,7 +32,12 @@ function normalizeModules(modules: CurriculumModule[]) {
   }));
 }
 
-export function CurriculumAccordion({ modules, durationLabel }: CurriculumAccordionProps) {
+export function CurriculumAccordion({
+  modules,
+  durationLabel,
+  heading = "Curriculum",
+  subtitle,
+}: CurriculumAccordionProps) {
   const baseId = useId();
   const reduce = useReducedMotion();
   const [activeModule, setActiveModule] = useState(0);
@@ -44,9 +53,11 @@ export function CurriculumAccordion({ modules, durationLabel }: CurriculumAccord
   const totalModules = normalized.length;
   const progressPct = totalModules > 1 ? ((safeActive + 1) / totalModules) * 100 : 100;
 
-  const sectionLead = durationLabel
-    ? `Complete ${durationLabel} roadmap across ${totalModules} modules.`
-    : `Explore ${totalModules} modules in the program roadmap.`;
+  const sectionLead =
+    subtitle ??
+    (durationLabel
+      ? `Complete ${durationLabel} roadmap across ${totalModules} modules.`
+      : `Explore ${totalModules} modules in the program roadmap.`);
 
   return (
     <section
@@ -57,7 +68,7 @@ export function CurriculumAccordion({ modules, durationLabel }: CurriculumAccord
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 id="curriculum-heading" className="heading-section-title">
-            Curriculum
+            {heading}
           </h2>
           <p className="mt-3 text-sm text-[#6b7280] sm:text-base">{sectionLead}</p>
         </div>

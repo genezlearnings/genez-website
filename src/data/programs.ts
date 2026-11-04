@@ -47,12 +47,25 @@ export type ProgramOverviewContent = {
   features: ProgramOverviewFeature[];
 };
 
+export type WhyProgramMarketPoint = {
+  year: string;
+  /** Market size in USD billions (published figure only). */
+  valueBn: number;
+  label: string;
+};
+
 export type WhyProgramFeatureCard = {
   title: string;
   chartLabel: string;
   description: string;
   metric: { value: string; caption: string };
-  visual: "growth";
+  visual: "growth" | "bioinformatics-market";
+  /** Optional CAGR callout for market charts (e.g. "15.3%"). */
+  cagr?: string;
+  /** Optional source line shown on the graph card. */
+  source?: string;
+  /** Exact published market points — do not interpolate. */
+  points?: WhyProgramMarketPoint[];
 };
 
 export type WhyProgramOutcomeCard = {
@@ -125,6 +138,24 @@ export type Program = {
   overview?: ProgramOverviewContent;
   /** “Why [Program]?” career-outcome style section (optional per program). */
   whyProgram?: WhyProgramContent;
+  /**
+   * Catalog-only program whose fee, duration, and detail page are not final.
+   * Cards show an enquiry action and do not link to a course page.
+   */
+  comingSoon?: boolean;
+  /**
+   * When false, the program stays in catalog data but is hidden from public listings
+   * and detail routes (reversible unpublished state).
+   */
+  published?: boolean;
+  /** Short course identifier for enquiry messages (e.g. CR + CDM, GA). */
+  code?: string;
+  /** Confirmed topics for a coming-soon card. */
+  focusAreas?: string[];
+  /** Shown in place of a fee when duration and price are not final. */
+  courseDetails?: { label: string; note: string };
+  /** Line under the enquiry button on a coming-soon card. */
+  interestNote?: string;
   /** Surface on homepage "Popular Programs" (best offerings teaser) */
   featured: boolean;
   /** Sort order among featured programs on home (ascending); ties use catalog order */
@@ -141,15 +172,47 @@ export type Program = {
 };
 
 import { programsData } from "./programsData";
+import { formatInr } from "@/lib/format";
 
 type ProgramData = (typeof programsData)[number];
+
+function readCardExtras(card: object): {
+  summary?: string;
+  focusAreas?: string[];
+  courseDetails?: { label: string; note: string };
+  interestNote?: string;
+} {
+  const record = card as Record<string, unknown>;
+  const summary = typeof record.summary === "string" ? record.summary : undefined;
+  const focusAreas = Array.isArray(record.focusAreas)
+    ? record.focusAreas.filter((item): item is string => typeof item === "string" && item.length > 0)
+    : undefined;
+  const details = record.courseDetails;
+  let courseDetails: { label: string; note: string } | undefined;
+  if (details && typeof details === "object") {
+    const label = "label" in details && typeof details.label === "string" ? details.label : "";
+    const note = "note" in details && typeof details.note === "string" ? details.note : "";
+    if (label && note) courseDetails = { label, note };
+  }
+  const interestNote = typeof record.interestNote === "string" ? record.interestNote : undefined;
+  return {
+    summary,
+    focusAreas: focusAreas?.length ? focusAreas : undefined,
+    courseDetails,
+    interestNote,
+  };
+}
 
 function toProgram(p: ProgramData): Program {
   const meta = p.meta ?? {};
   const card = meta.card ?? {};
+  const cardExtras = readCardExtras(card);
   const image = card.image ?? {};
   const badges = (card.badges ?? undefined) as unknown as ProgramCardBadge[] | undefined;
   const enrollment = meta.enrollment ?? {};
+
+  const published = "published" in p ? Boolean(p.published) : true;
+  const code = "code" in p && typeof p.code === "string" ? p.code : undefined;
 
   return {
     id: p.slug,
@@ -157,7 +220,7 @@ function toProgram(p: ProgramData): Program {
     title: p.title,
     titleTag: p.tagline,
     description: p.description,
-    cardSummary: p.description,
+    cardSummary: cardExtras.summary ?? p.description,
     duration: `${p.duration}${p.mode ? ` · ${p.mode}` : ""}`,
     level: p.level,
     tag: card.tag ?? p.level,
@@ -173,6 +236,12 @@ function toProgram(p: ProgramData): Program {
     internshipPathway: meta.internshipPathway ?? undefined,
     overview: meta.overview ?? undefined,
     whyProgram: meta.whyProgram ?? undefined,
+    comingSoon: "comingSoon" in p ? Boolean(p.comingSoon) : false,
+    published,
+    code,
+    focusAreas: cardExtras.focusAreas,
+    courseDetails: cardExtras.courseDetails,
+    interestNote: cardExtras.interestNote,
     featured: Boolean(card.featured),
     featuredRank: card.featuredRank ?? undefined,
     listPrice: p.originalPrice,
@@ -200,6 +269,11 @@ function toProgram(p: ProgramData): Program {
 
 export const programs: Program[] = programsData.map(toProgram);
 
+/** Programs visible on public listings and featured teasers. */
+export function getPublishedPrograms(): Program[] {
+  return programs.filter((p) => p.published !== false);
+}
+
 export const categoryLabels: Record<ProgramCategory, string> = {
   career: "Career",
   "skill-based": "Skill-Based",
@@ -226,20 +300,57 @@ export function getPrimaryCardBadge(cardBadges: ProgramCardBadge[] | undefined):
 }
 
 /** Max featured cards on the homepage popular section */
-const FEATURED_HOME_LIMIT = 4;
+const FEATURED_HOME_LIMIT = 3;
 
 /**
  * Featured programs for the home page teaser — `featured: true` in catalog, ordered by `featuredRank`.
  */
 export function getFeaturedProgramsForHome(): Program[] {
-  return programs
+  return getPublishedPrograms()
     .filter((p) => p.featured)
     .sort((a, b) => (a.featuredRank ?? 99) - (b.featuredRank ?? 99))
     .slice(0, FEATURED_HOME_LIMIT);
 }
 
+type PageDetail = {
+  title: string;
+  description: string;
+  duration: string;
+  price: number;
+  originalPrice: number;
+};
+
+/** Detail-page copy for a slug. Catalog cards keep the top-level program fields. */
+function withPageDetail(program: Program, raw: ProgramData): Program {
+  const detail = "detail" in raw ? (raw.detail as PageDetail | undefined) : undefined;
+  if (!detail) return program;
+  return {
+    ...program,
+    title: detail.title,
+    description: detail.description,
+    duration: detail.duration,
+    salePrice: detail.price,
+    listPrice: detail.originalPrice,
+  };
+}
+
 export function getProgramBySlug(slug: string): Program | undefined {
-  return programs.find((p) => p.id === slug);
+  const program = programs.find((p) => p.id === slug);
+  if (!program || program.comingSoon || program.published === false) return undefined;
+  const raw = programsData.find((item) => item.slug === slug);
+  return raw ? withPageDetail(program, raw) : program;
+}
+
+/** WhatsApp text for a catalog card. Coming-soon programs ask for an enquiry, not enrollment. */
+export function programInquiryMessage(program: Program): string {
+  const codePart = program.code ? ` (${program.code})` : "";
+  if (program.comingSoon) {
+    return `Hi, I'd like to enquire about the ${program.title}${codePart} program.`;
+  }
+  if (program.id === "cdm") {
+    return `Hi, I'd like to enroll in ${program.title}${codePart}. Course fee: ${formatInr(program.salePrice)}.`;
+  }
+  return `Hi, I'd like to enroll in: ${program.title}${codePart}`;
 }
 
 /** Recorded, self-paced catalog — listing cards only (no detail route). */
