@@ -1,3 +1,4 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -14,6 +15,26 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
+  },
+
+  async redirects() {
+    return [
+      {
+        source: "/programs/medical-coding-pro",
+        destination: "/programs/medical-coding",
+        permanent: true,
+      },
+      {
+        source: "/courses/clinical-research-basics",
+        destination: "/programs/cdm",
+        permanent: true,
+      },
+      {
+        source: "/courses",
+        destination: "/programs",
+        permanent: true,
+      },
+    ];
   },
 };
 
